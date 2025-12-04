@@ -108,5 +108,20 @@ document.addEventListener('DOMContentLoaded', function() {
             bonusDescriptionsContainer.style.display = 'none';
         }
     }
+
+    // Handle action icon clicks
+    document.querySelectorAll('.action-icon').forEach(icon => {
+        icon.addEventListener('click', function() {
+            // Toggle brightness (similar to villagers-required tool)
+            const isSelected = this.style.filter === 'brightness(100%)';
+            this.style.filter = isSelected ? 'brightness(50%)' : 'brightness(100%)';
+            
+            const actionType = this.dataset.actionType;
+            const action = this.dataset.action;
+            
+            console.log('Action clicked:', actionType, action);
+            // TODO: Add logic to handle action selection for build order creation
+        });
+    });
 });
 

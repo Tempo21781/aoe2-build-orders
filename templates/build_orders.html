@@ -6,7 +6,7 @@
 <h1>Build Orders</h1>
 <p>Browse and manage your AOE2 build orders.</p>
 
-<div id="selection-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px;">
+<div id="selection-container" style="margin-bottom: 20px; padding: 15px; background-color: rgba(245, 245, 245, 0.3); border-radius: 5px;">
     <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
         <div>
             <label for="map-select" style="display: block; margin-bottom: 5px; font-weight: bold;">Map:</label>
@@ -43,7 +43,7 @@
             </div>
             <div id="bonus-descriptions-container" style="display: none;">
                 <h3 style="margin-top: 0;">Civilization Bonuses</h3>
-                <div id="bonus-descriptions" style="background-color: white; padding: 15px; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
+                <div id="bonus-descriptions" style="background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
             </div>
         </div>
     </div>
@@ -52,6 +52,89 @@
         // Pass civs data to JavaScript
         window.civsData = {{ civs|tojson }};
     </script>
+</div>
+
+<div id="actions-container" style="margin-bottom: 20px; padding: 15px; background-color: rgba(245, 245, 245, 0.3); border-radius: 5px;">
+    <h2 style="margin-top: 0;">Actions</h2>
+    
+    <!-- Villager Resource Actions -->
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 10px; font-size: 16px;">Villager Resource Actions</h3>
+        <div id="villager-resource-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <div class="action-icon" data-action-type="villager-resource" data-action="farm" title="Farm" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/farm.webp') }}" class="icon-big" alt="Farm">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="hunt" title="Hunt" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/hunter.webp') }}" class="icon-big" alt="Hunt">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="sheep" title="Sheep" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/shepherd.webp') }}" class="icon-big" alt="Sheep">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="berries" title="Berries" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/forager.webp') }}" class="icon-big" alt="Berries">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="wood" title="Wood" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/lumberjack.webp') }}" class="icon-big" alt="Wood">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="stone" title="Stone" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/stone miner.webp') }}" class="icon-big" alt="Stone">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="gold" title="Gold" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/gold miner.webp') }}" class="icon-big" alt="Gold">
+            </div>
+            <div class="action-icon" data-action-type="villager-resource" data-action="lure" title="Lure" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/hunter.webp') }}" class="icon-big" alt="Lure">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Villager Build Actions -->
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 10px; font-size: 16px;">Villager Build Actions</h3>
+        <div id="villager-build-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <div class="action-icon" data-action-type="villager-build" data-action="house" title="House" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/house.webp') }}" class="icon-big" alt="House">
+            </div>
+            <div class="action-icon" data-action-type="villager-build" data-action="mill" title="Mill" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/mill.webp') }}" class="icon-big" alt="Mill">
+            </div>
+            <div class="action-icon" data-action-type="villager-build" data-action="lumber-camp" title="Lumber Camp" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/lumber camp.webp') }}" class="icon-big" alt="Lumber Camp">
+            </div>
+            <div class="action-icon" data-action-type="villager-build" data-action="mining-camp" title="Mining Camp" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/mining camp.webp') }}" class="icon-big" alt="Mining Camp">
+            </div>
+            <div class="action-icon" data-action-type="villager-build" data-action="barracks" title="Barracks" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/barracks.webp') }}" class="icon-big" alt="Barracks">
+            </div>
+        </div>
+    </div>
+    
+    <!-- TC Actions -->
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 10px; font-size: 16px;">TC Actions</h3>
+        <div id="tc-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <div class="action-icon" data-action-type="tc" data-action="villager" title="Villager" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/villager.webp') }}" class="icon-big" alt="Villager">
+            </div>
+            <div class="action-icon" data-action-type="tc" data-action="feudal" title="Feudal Age" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/feudal age.webp') }}" class="icon-big" alt="Feudal Age">
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scout Actions -->
+    <div>
+        <h3 style="margin-bottom: 10px; font-size: 16px;">Scout Actions</h3>
+        <div id="scout-actions" style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <div class="action-icon" data-action-type="scout" data-action="scout" title="Scout" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/scout cavalry.webp') }}" class="icon-big" alt="Scout">
+            </div>
+            <div class="action-icon" data-action-type="scout" data-action="lure-deer" title="Lure Deer" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/hunter.webp') }}" class="icon-big" alt="Lure Deer">
+            </div>
+        </div>
+    </div>
 </div>
 
 <div id="build-orders-container">

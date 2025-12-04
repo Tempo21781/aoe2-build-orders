@@ -14,7 +14,7 @@ This repository is **not intended for public distribution** unless explicitly pe
 
 ## Project Structure
 
-text```
+```text
 aoe2_tools/
   data/            # JSON data: civs, units, techs, build orders, etc.
   routes/          # Flask blueprints (main pages, build order pages)
@@ -22,24 +22,25 @@ aoe2_tools/
   templates/       # Jinja templates
 static/            # CSS, JS, images
 app.py             # Flask entry point
-pyproject.toml     # Poetry configuration```
-
+pyproject.toml     # Poetry configuration
+```
 ---
 
 ## Setup (Poetry)
 
-bash```
+```bash
 # Install dependencies
 poetry install
 
 # Run the Flask app
-poetry run python app.py```
+poetry run python app.py
+```
 
 Then visit:
 
-http```
-http://localhost:5000```
-
+```http
+http://localhost:5000
+```
 ---
 
 ## Current Goals

@@ -1,0 +1,614 @@
+<html>
+  <head>
+    <title>AOE2: DE</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/villagers-required.css') }}" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+    <!-- Only load villagers-required.js - it imports all the event handlers -->
+    <script src="{{ url_for('static', filename='villagers-required.js') }}" type="module"></script>
+    <script>
+      // Comprehensive error logging
+      window.addEventListener('error', function(e) {
+        console.error('=== JavaScript Error ===');
+        console.error('Message:', e.message);
+        console.error('Filename:', e.filename);
+        console.error('Line:', e.lineno);
+        console.error('Column:', e.colno);
+        console.error('Error object:', e.error);
+        if (e.filename && e.filename.includes('.js')) {
+          console.error('⚠️ Module loading error - check import paths');
+        }
+      }, true);
+      
+      // Log when modules are loaded
+      window.addEventListener('load', function() {
+        console.log('=== Page Loaded ===');
+        console.log('Checking for JavaScript functionality...');
+        
+        // Test if DOM elements exist
+        setTimeout(function() {
+          const unitEl = document.querySelector('[unit]');
+          const resourceEl = document.querySelector('[resource]');
+          const civSelect = document.querySelector('#econ-civ-select');
+          
+          console.log('DOM Elements check:');
+          console.log('  [unit] elements:', unitEl ? 'Found' : 'NOT FOUND');
+          console.log('  [resource] elements:', resourceEl ? 'Found' : 'NOT FOUND');
+          console.log('  #econ-civ-select:', civSelect ? 'Found' : 'NOT FOUND');
+          
+          // Test if we can manually trigger an event
+          if (unitEl) {
+            console.log('Testing click on unit element...');
+            unitEl.click();
+          }
+        }, 2000);
+      });
+      
+      // Log module loading
+      console.log('Script tag loaded, waiting for module to initialize...');
+    </script>
+
+  </head>
+  <body>
+    <div id="container">
+      <div class="navbar">
+        <div class="navbar-wrapper">
+          <h1 class="nav-title">Number of Villagers Required to Sustain Constant Unit Production</h1>
+          <a class="nav-item" href="{{ url_for('tools.civ_ranking') }}">
+            <div class="item-wrapper">
+                <img class="item-icon" src="{{ url_for('static', filename='img/logo.webp') }}") }}"/>
+                <div class="item-label">Civ Rankings</div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div id="toolbar">
+        <h2>Choose economic bonuses</h2>
+        <div id="econ-civ-bonus">
+          <select id="econ-civ-select" name="civ bonuses">
+            {% for name, value in ecoBonuses.civ.items() %}
+              <option value="{{name}}" data-json="{{value | tojson}}">{{name}}</option>
+            {% endfor %}
+          </select>
+          <div>
+            {% for name, value in ecoBonuses.team.items() %}
+              <div>
+                <div>
+                  {{ name }}
+                </div>
+                <input type="checkbox" x-upgrade-resources="civilization" data-json="{{value | tojson}}" name="{{name}}" />
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <h2>Click to toggle resource display</h2>
+        <div id="choose-res">
+          {% for orderItem in order %}
+            {% for item in orderItem %}
+              {% set capacity = ["carry-capacity=", gatherRates[item.name].carryCapacity] | join %}
+              <div class='res-show-img {{ "showing-img" if item.show }}' resource='{{item.name}}' title='{{item.name}}' res-per-sec-base="{{gatherRates[item.name].gatherRate}}" res-per-sec="{{gatherRates[item.name].gatherRate}}" res-type="{{gatherRates[item.name].res}}" {% if gatherRates[item.name].carryCapacity %}carry-capacity="{{gatherRates[item.name].carryCapacity}}"{% endif %}>
+                <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big'>
+                <div sec='{{gatherRates[item.name].gatherRate}}' min='{{gatherRates[item.name].gatherRate * 60}}'>{{ "%.2f"|format(gatherRates[item.name].gatherRate) }} - {{ "%.1f"|format(gatherRates[item.name].gatherRate * 60) }}</div>
+              </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+        <h2>Click to toggle unit display</h2>
+        <div id="choose-units">
+          {% for unit in unitsShow %}
+            {% for dataUnit in data.units %}
+              {% if dataUnit.name == unit %}
+                {% set food = ['x-food=', dataUnit.cost.food ] | join %}
+                {% set wood = ['x-wood=', dataUnit.cost.wood] | join %}
+                {% set gold = ['x-gold=', dataUnit.cost.gold] | join %}
+                {% set stone = ['x-stone=', dataUnit.cost.stone] | join %}
+
+                {% set basefood = ['x-base-food=', dataUnit.cost.food ] | join %}
+                {% set basewood = ['x-base-wood=', dataUnit.cost.wood] | join %}
+                {% set basegold = ['x-base-gold=', dataUnit.cost.gold] | join %}
+                {% set basestone = ['x-base-stone=', dataUnit.cost.stone] | join %}
+
+                <div class='unit-show-img' unit='{{unit}}' title='{{unit}}'
+                     x-train-time='{{dataUnit.trainTime}}' x-base-train-time='{{dataUnit.trainTime}}'
+                     {{ food if dataUnit.cost.food is not undefined }}  {{ wood if dataUnit.cost.wood is not undefined }} {{ gold if dataUnit.cost.gold is not undefined }} {{ stone if dataUnit.cost.stone is not undefined }}
+                     {{ basefood if dataUnit.cost.food is not undefined}} {{ basewood if dataUnit.cost.wood is not undefined }} {{ basegold if dataUnit.cost.gold is not undefined }} {{ basestone if dataUnit.cost.stone is not undefined }}>
+                  <img src="{{ url_for('static', filename='img/' + unit + '.webp') }}" alt="{{unit}}" />
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% endfor %}
+        </div>
+        <div id="vil-totals">
+          <h2>Villager totals for all unit selections</h2>
+          <div class="res-totals">
+            <div id="resources-cont-box" class="resources-cont">
+
+                  {% for orderItem in order %}
+                    {% if loop.index == 1 %}
+                      <div class="res-row" x-row-type="food" style="display: none;">
+                    {% elif loop.index == 2 %}
+                        <div class="res-row" x-row-type="wood" style="display: none;">
+                    {% elif loop.index == 3 %}
+                        <div class="res-row" x-row-type="gold" style="display: none;">
+                    {% elif loop.index == 4 %}
+                        <div class="res-row" x-row-type="stone" style="display: none;">
+                    {% endif %}
+                    {% for item in orderItem %}
+                    <div class="resource" type-resource="{{item.name}}" style="{{ "display: none;" if not item.show }}" >
+                      <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big' alt="{{gatherRates[item.name].img or item.name}}">
+                      <div class="resource-num" title="0">
+                        <div x-sec="{{gatherRates[item.name].gatherRate}}">
+                          0
+                        </div>
+                      </div>
+                    </div>
+                    {% endfor %}
+                    </div>
+                  {% endfor %}
+            </div>
+
+            <div id="unit-totals-box" class="unit-totals">
+            {% for unit in data.units %}
+                <div class="unit-class" x-unit="{{unit.name}}" style="display: none;">
+                  <div class="resource-num" title="1x {{unit.name}}" x-count="1">
+                    <div>
+                      1
+                    </div>
+                  </div>
+                  <img src="{{ url_for('static', filename='img/' + unit.name + '.webp') }}") }}" alt="{{unit.name}}" />
+                </div>
+            {% endfor %}
+            </div>
+          </div>
+          <div id="gather-rates">
+            {% for unit in data.units %}
+              <div class="unit-container" title="{{unit.name}}" x-unit="{{unit.name}}" style="display: none;">
+                <div class="unit">
+                  {% if unit.cost.food is not undefined %}
+                    {% if unit.cost.food %}
+                    <div class="res-cont" title="food">
+                    {% else %}
+                    <div class="res-cont" title="food" style="display: none;">
+                    {% endif %}
+                      <img src="/img/food-icon.webp" alt="food" />
+                      <div>
+                        {{unit.cost.food}}
+                      </div>
+                    </div>
+                  {% endif %}
+                  {% if unit.cost.wood is not undefined %}
+                    {% if unit.cost.wood %}
+                    <div class="res-cont" title="wood">
+                    {% else %}
+                    <div class="res-cont" title="wood" style="display: none;">
+                    {% endif %}
+                      <img src="/img/wood-icon.webp" alt="wood" />
+                      <div>
+                        {{unit.cost.wood}}
+                      </div>
+                    </div>
+                  {% endif %}
+                  {% if unit.cost.gold is not undefined %}
+                    {% if unit.cost.gold %}
+                    <div class="res-cont" title="gold">
+                    {% else %}
+                    <div class="res-cont" title="gold" style="display: none;">
+                    {% endif %}
+                      <img src="/img/gold-icon.webp" alt="gold" />
+                      <div>
+                        {{unit.cost.gold}}
+                      </div>
+                    </div>
+                  {% endif %}
+                  {% if unit.cost.stone is not undefined %}
+                    {% if unit.cost.stone %}
+                    <div class="res-cont" title="stone">
+                    {% else %}
+                    <div class="res-cont" title="stone" style="display: none;">
+                    {% endif %}
+                      <img src="/img/stone-icon.webp" alt="stone" />
+                      <div>
+                        {{unit.cost.stone}}
+                      </div>
+                    </div>
+                  {% endif %}
+                  <div class="time-cont">
+                    <img src="/img/hourglass-icon.webp">
+                    <div>{{unit.trainTime}}</div>
+                  </div>
+                  <div class="unit-class"><img src="/img/{{unit.name}}.webp" alt="{{unit.name}}" title="{{unit.name}}"></div>
+                  <div class="upgrade-cont">
+                      <div>
+                        Civilization
+                        <select unit-option="civilization" >
+                          <option>Generic</option>
+                        {% for key, obj  in unitVariety.items() %}
+                          {% if unit.name == key and obj.civs %}
+                              {% for civKey, civObj  in obj.civs.items() %}
+                                {% if civObj.trainTime %}
+                                {% set trainTime = ['x-opt-train-time=', civObj.trainTime ] | join %}
+                                {% else %}
+                                {% set trainTime = null %}
+                                {% endif %}
+
+                                {% if civObj.trainTimePercent %}
+                                {% set percent = ['x-opt-train-time-percent=', civObj.trainTimePercent ] | join %}
+                                {% else %}
+                                {% set percent = null %}
+                                {% endif %}
+
+                                {% if civObj.cost and civObj.cost.food is not undefined %}
+                                {% set food = ['x-opt-cost-food=', civObj.cost.food ] | join %}
+                                {% else %}
+                                {% set food = null %}
+                                {% endif %}
+
+                                {% if civObj.cost and civObj.cost.wood is not undefined %}
+                                {% set wood = ['x-opt-cost-wood=', civObj.cost.wood ] | join %}
+                                {% else %}
+                                {% set wood = null %}
+                                {% endif %}
+
+                                {% if civObj.cost and civObj.cost.gold is not undefined %}
+                                {% set gold = ['x-opt-cost-gold=', civObj.cost.gold ] | join %}
+                                {% else %}
+                                {% set gold = null %}
+                                {% endif %}
+
+                                {% if civObj.cost and civObj.cost.stone is not undefined %}
+                                {% set stone = ['x-opt-cost-stone=', civObj.cost.stone ] | join %}
+                                {% else %}
+                                {% set stone = null %}
+                                {% endif %}
+
+                                <option value="{{civKey}}" {{trainTime}} {{percent}} {{food}} {{wood}} {{gold}} {{stone}} >{{civKey}}</option>
+                              {% endfor %}
+                          {% endif %}
+                        {% endfor %}
+                        </select>
+                      </div>
+                  </div>
+                  <div class="multiplier-cont">
+                    <div x-unit-count-calc="minus" >-</div>
+                    <div x-unit-count="num">1</div>
+                    <div x-unit-count-calc="plus" >+</div>
+                  </div>
+                </div>
+                <div class="res-desc-cont">
+                  <div class="resource-cont">
+                  {% if unit.cost.food is not undefined %}
+                    {% if unit.cost.food %}
+                      <div class="res-row" x-row-type="food">
+                    {% else %}
+                      <div class="res-row" x-row-type="food" style="display: none;">
+                    {% endif %}
+                        {% for item in order[0] %}
+                          <div class="resource" type-resource="{{item.name}}" style="{{ "display: none;" if not item.show }}" >
+                            <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big' alt="{{gatherRates[item.name].img or item.name}}">
+                            <div class="resource-num" title="0">
+                              <div x-sec="{{gatherRates[item.name].gatherRate}}">
+                                0
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                  {% endif %}
+
+                  {% if unit.cost.wood is not undefined %}
+                    {% if unit.cost.wood %}
+                      <div class="res-row" x-row-type="wood">
+                    {% else %}
+                      <div class="res-row" x-row-type="wood" style="display: none;">
+                    {% endif %}
+                        {% for item in order[1] %}
+                          <div class="resource" type-resource="{{item.name}}" style="{{ "display: none;" if not item.show }}" >
+                            <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big' alt="{{gatherRates[item.name].img or item.name}}">
+                            <div class="resource-num" title="0">
+                              <div x-sec="{{gatherRates[item.name].gatherRate}}">
+                                0
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                  {% endif %}
+
+                  {% if unit.cost.gold is not undefined %}
+                    {% if unit.cost.gold %}
+                      <div class="res-row" x-row-type="gold">
+                    {% else %}
+                      <div class="res-row" x-row-type="gold" style="display: none;">
+                    {% endif %}
+                        {% for item in order[2] %}
+                          <div class="resource" type-resource="{{item.name}}" style="{{ "display: none;" if not item.show }}" >
+                            <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big' alt="{{gatherRates[item.name].img or item.name}}">
+                            <div class="resource-num" title="0">
+                              <div x-sec="{{gatherRates[item.name].gatherRate}}">
+                                0
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                  {% endif %}
+
+                  {% if unit.cost.stone is not undefined %}
+                    {% if unit.cost.stone %}
+                      <div class="res-row" x-row-type="stone">
+                    {% else %}
+                      <div class="res-row" x-row-type="stone" style="display: none;">
+                    {% endif %}
+                        {% for item in order[3] %}
+                          <div class="resource" type-resource="{{item.name}}" style="{{ "display: none;" if not item.show }}" >
+                            <img src='{{ url_for("static", filename="img/" + (gatherRates[item.name].img or item.name) + ".webp") }}' class='icon-big' alt="{{gatherRates[item.name].img or item.name}}">
+                            <div class="resource-num" title="0">
+                              <div x-sec="{{gatherRates[item.name].gatherRate}}">
+                                0
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                  {% endif %}
+                  </div>
+                  <div class="upgrades-cont">
+                        {% for key, obj  in unitVariety.items() %}
+                          {% if unit.name == key and obj.upgrades %}
+                              {% for upKey, upObj  in obj.upgrades.items() %}
+
+                                {% if upObj.trainTime %}
+                                {% set trainTime = ['x-train-time=', upObj.trainTime ] | join %}
+                                {% else %}
+                                {% set trainTime = null %}
+                                {% endif %}
+
+                                {% if upObj.trainTimePercent %}
+                                {% set percent = ['x-train-time-percent=', upObj.trainTimePercent ] | join %}
+                                {% else %}
+                                {% set percent = null %}
+                                {% endif %}
+
+                                {% if upObj.cost and upObj.cost.food is not undefined %}
+                                {% set food = ['x-cost-food=', upObj.cost.food ] | join %}
+                                {% else %}
+                                {% set food = null %}
+                                {% endif %}
+
+                                {% if upObj.cost and upObj.cost.wood is not undefined %}
+                                {% set wood = ['x-cost-wood=', upObj.cost.wood ] | join %}
+                                {% else %}
+                                {% set wood = null %}
+                                {% endif %}
+
+                                {% if upObj.cost and upObj.cost.gold is not undefined %}
+                                {% set gold = ['x-cost-gold=', upObj.cost.gold ] | join %}
+                                {% else %}
+                                {% set gold = null %}
+                                {% endif %}
+
+                                {% if upObj.cost and upObj.cost.stone is not undefined %}
+                                {% set stone = ['x-cost-stone=', upObj.cost.stone ] | join %}
+                                {% else %}
+                                {% set stone = null %}
+                                {% endif %}
+
+                                {% if upObj.cost and upObj.cost.baseResource is not undefined %}
+                                {% set baseResource = ['x-cost-base-resource=', upObj.cost.baseResource ] | join %}
+                                {% else %}
+                                {% set baseResource = null %}
+                                {% endif %}
+
+                                <div>
+                                  <div>
+                                    {{upKey}}
+                                  </div>
+                                  <!-- we need to replace the spaces with dashes otherwise it will split the string by space. eg. "eagle" scout=""  -->
+                                  <input type="checkbox" x-upgrade-unit="{{unit.name}}" {% if upObj.img %}x-img-swap="{{upObj.img | replace(' ', '-')}}"{% endif %} {% if trainTime %}{{trainTime}}{% endif %} {% if percent %}{{percent}}{% endif %} {% if food %}{{food}}{% endif %} {% if wood %}{{wood}}{% endif %} {% if gold %}{{gold}}{% endif %} {% if stone %}{{stone}}{% endif %} {% if baseResource %}{{baseResource}}{% endif %} />
+                                </div>
+                              {% endfor %}
+                          {% endif %}
+                        {% endfor %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        
+        <div id="faq">
+          <h2>Frequently Asked Questions</h2>
+          <div id="questions">
+            <div class="faq-card">
+              <div class="card-wrapper">
+                <div class="card-header">
+                  <div class="header-left">
+                    <img src="/img/up-arrow.webp" class="small-photo">
+                    <img src="/img/feudal age.webp" class="medium-photo">
+                  </div>
+                  <div class="header-right">
+                    <div class="header-question">How many resources do my villagers collect on the way up to Feudal Age?</div>
+                    <div class="header-subtitle">Time: 130 seconds</div>
+                  </div>
+                </div>
+                <div class="card-content">
+                  <table class="card-table">
+                    <thead>
+                      <tr>
+                        <th>Resource</th>
+                        <th>Per Villager</th>
+                        <th>Rate / Sec</th>
+                      </tr>
+                    </thead>
+                    <tr>
+                      <th>Woodcutter</th>
+                      <td>50.7</td>
+                      <td>.39</td>
+                    </tr>
+                    <tr>
+                      <th>Farmer</th>
+                      <td>44.2</td>
+                      <td>.34</td>
+                    </tr>
+                    <tr>
+                      <th>Berries</th>
+                      <td>40.3</td>
+                      <td>.31</td>
+                    </tr>
+                    <tr>
+                      <th>Gold Miner</th>
+                      <td>49.4</td>
+                      <td>.38</td>
+                    </tr>
+                    <tr>
+                      <th>Stone Miner</th>
+                      <td>46.8</td>
+                      <td>.36</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-card">
+              <div class="card-wrapper">
+                <div class="card-header">
+                  <div class="header-left">
+                    <img src="/img/up-arrow.webp" class="small-photo">
+                    <img src="/img/castle age.webp" class="medium-photo">
+                  </div>
+                  <div class="header-right">
+                    <div class="header-question">How many resources do my villagers collect on the way up to Castle Age?</div>
+                    <div class="header-subtitle">Time: 160 seconds</div>
+                  </div>
+                </div>
+                <div class="card-content">
+                  <table class="card-table">
+                    <thead>
+                      <tr>
+                        <th>Resource</th>
+                        <th>Per Villager</th>
+                        <th>Feudal Upgrade</th>
+                        <th>Upgrade Rate / Sec</th>
+                      </tr>
+                    </thead>
+                    <tr>
+                      <th>Woodcutter</th>
+                      <td>62.4</td>
+                      <td>74.9</td>
+                      <td>.47</td>
+                    </tr>
+                    <tr>
+                      <th>Farmer</th>
+                      <td>54.4</td>
+                      <td>60.8</td>
+                      <td>.38</td>
+                    </tr>
+                    <tr>
+                      <th>Gold Miner</th>
+                      <td>60.8</td>
+                      <td>69.9</td>
+                      <td>.44</td>
+                    </tr>
+                    <tr>
+                      <th>Stone Miner</th>
+                      <td>57.6</td>
+                      <td>66.2</td>
+                      <td>.41</td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="faq-card">
+              <div class="card-wrapper">
+                <div class="card-header">
+                  <div class="header-left">
+                    <img src="/img/farmer.webp" class="medium-photo">
+                    <img src="/img/lumber camp.webp" class="medium-photo">
+                  </div>
+                  <div class="header-right">
+                    <div class="header-question">How many farms can a woodcutter reseed after they've depleted?</div>
+                    <div class="header-subtitle">DONT-WORRYBOUT-IT</div>
+                  </div>
+                </div>
+                <div class="card-content">
+                  <table class="card-table">
+                    <thead>
+                      <tr>
+                        <th>Resource Upgrades</th>
+                        <th>No Farm Upgrades</th>
+                        <th>Feudal Upgrades</th>
+                        <th>Castle Upgrades</th>
+                        <th>Crop Rotation (Imp)</th>
+                      </tr>
+                    </thead>
+                    <tr>
+                      <th>No Wood Upgrade</th>
+                      <td class="light-green-background">3.432</td>
+                      <td>4.277</td>
+                      <td>5.968</td>
+                      <td>8.753</td>
+                    </tr>
+                    <tr>
+                      <th>Double-Bit Axe (Feudal)</th>
+                      <td>4.110</td>
+                      <td class="light-green-background">5.121</td>
+                      <td>7.147</td>
+                      <td>10.482</td>
+                    </tr>
+                    <tr>
+                      <th>Bow Saw (Castle)</th>
+                      <td>4.935</td>
+                      <td>6.149</td>
+                      <td class="light-green-background">8.581</td>
+                      <td>12.585</td>
+                    </tr>
+                    <tr>
+                      <th>Two-Man Saw (Imp)</th>
+                      <td>5.436</td>
+                      <td>6.773</td>
+                      <td>9.452</td>
+                      <td class="light-green-background">13.863</td>
+                    </tr>
+                  </table>
+                  <div class="card-copy">
+                    <p>Since farms take so long to deplete, you'll be spending wood income on other things
+                      in the meantime, so there's no reason to set aside wood to eventually use to
+                      reseed farms. The number of villagers on wood per farm ranges from
+                      0.333 (1 wood villager /3 farms) to 0.077 (1 wood villager /13 farms).
+                      These numbers are so small that you wouldn't realistically keep track of
+                      them in an actual game.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="footer">
+          <div>
+            <div>This app built by <a href="https://www.youtube.com/channel/UCmFJUeU8Oubp5Neldbq0JRA" target = "_blank">Survivalist</a></div>
+            <div>
+              Load time of the website optimized by <a style="color:blue" href="https://rafaj.dev/">rafaj.dev</a>
+            </div>
+          </div>
+
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1002860498925631"
+                crossorigin="anonymous"></script>
+           <!-- Mid -->
+           <ins class="adsbygoogle"
+                style="display:block"
+                data-ad-client="ca-pub-1002860498925631"
+                data-ad-slot="1998969888"
+                data-ad-format="auto"
+                data-full-width-responsive="true"></ins>
+           <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+           </script>
+        </div>
+  </body>
+</html>

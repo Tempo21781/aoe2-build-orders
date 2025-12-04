@@ -6,8 +6,42 @@
 <h1>AOE2 Tools</h1>
 <p>Various tools and utilities for Age of Empires II.</p>
 
-<div class="tools-grid">
-    <!-- Tools will be added here -->
+<div class="tools-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 30px;">
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Villagers Required</h3>
+        <p>Check villagers required to maintain constant unit production</p>
+        <a href="{{ url_for('tools.villagers_required') }}" class="btn">Open Tool</a>
+    </div>
+    
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Civ Ranking</h3>
+        <p>View each civilization's specialties based on their tech tree</p>
+        <a href="{{ url_for('tools.civ_ranking') }}" class="btn">Open Tool</a>
+    </div>
+    
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Unit Card</h3>
+        <p>View detailed unit statistics and upgrades</p>
+        <a href="{{ url_for('tools.unit_card') }}" class="btn">Open Tool</a>
+    </div>
+    
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Unit Comparison</h3>
+        <p>Compare units in 1v1 combat scenarios</p>
+        <a href="{{ url_for('tools.unit_comparison') }}" class="btn">Open Tool</a>
+    </div>
+    
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Build Order Helper</h3>
+        <p>Create and manage build orders</p>
+        <a href="{{ url_for('tools.build_order_helper') }}" class="btn">Open Tool</a>
+    </div>
+    
+    <div class="tool-card" style="padding: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <h3>Wood Calculator</h3>
+        <p>Calculate wood requirements and efficiency</p>
+        <a href="{{ url_for('tools.wood_calc') }}" class="btn">Open Tool</a>
+    </div>
 </div>
 {% endblock %}
 

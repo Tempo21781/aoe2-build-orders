@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!--
+Unit stat cards can be generated here.
+-->
+<html>
+    <head>
+        <title>Generate a Unit Card</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/unit-card.css') }}" />
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist/jquery-ui.min.js"></script>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+        <script src="{{ url_for('static', filename='js/shared.js') }}"></script>
+        <script src="{{ url_for('static', filename='unit-card.js') }}"></script>
+    </head>
+    <body>
+        <div id="container">
+            <div class="icon-legend">
+                <div class="legend-title">LEGEND</div>
+                <div>
+                    <div><img src="{{ url_for('static', filename='img/icon-hp.webp') }}") }}"><div>Hit Points</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-melee-attack.webp') }}") }}"><div>Attack</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-melee-armor.webp') }}") }}"><div>Melee Armor</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-pierce-armor.webp') }}") }}"><div>Pierce Armor</div></div>
+                </div>
+                <div>
+                    <div><img src="{{ url_for('static', filename='img/icon-line-of-sight.webp') }}") }}"><div>Line of Sight</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-attack-speed.webp') }}") }}"><div>Attack Speed</div></div>
+                    <div class="legent-mvt"><img src="{{ url_for('static', filename='img/icon-movement-speed.webp') }}") }}"><div>Movement Speed</div></div>
+                </div>
+                <div>
+                    <div><img src="{{ url_for('static', filename='img/icon-range.webp') }}") }}"><div>Range</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-frame-delay.webp') }}") }}"><div>Frame Delay</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-accuracy.webp') }}") }}"><div>Accuracy</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-proj-speed.webp') }}") }}"><div>Projectile Speed</div></div>
+                </div>
+                <div>
+                    <div><img src="{{ url_for('static', filename='img/icon-damage-per-minute.webp') }}") }}"><div>Damage Per Minute</div></div>
+                    <div><img src="{{ url_for('static', filename='img/icon-movement-speed-per-minute.webp') }}") }}"><div>Movement Tiles Per Minute</div></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-top">
+                    <div class="unit-basic-info">
+                        <div class="unit-basic-info-top">
+                            <div class="unit-img">
+                                <img src="">
+                            </div>
+                            <div class="unit-cost-cont">
+                                <div><img src="{{ url_for('static', filename='img/food-icon.webp') }}") }}"><div></div></div>
+                                <div><img src="{{ url_for('static', filename='img/gold-icon.webp') }}") }}"><div></div></div>
+                                <div><img src="{{ url_for('static', filename='img/hourglass-icon.webp') }}") }}"><div></div></div>
+                            </div>
+                        </div>
+                        <div class="unit-basic-info-bottom">
+                            <div class="res-per-minute-cont">
+                                <div>
+                                    <img src="{{ url_for('static', filename='img/food-icon.webp') }}") }}"><div></div><div>&nbsp/ min</div>
+                                </div>
+                            </div>
+                            <div class="res-per-minute-cont">
+                                <div>
+                                    <img src="{{ url_for('static', filename='img/gold-icon.webp') }}") }}"><div></div><div>&nbsp/ min</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="unit-upgrade">
+                        <div class="unit-upgrade-img">
+                            <img src="">
+                        </div>
+                        <div class="unit-upgrade-cost-cont">
+                            <div><img src="{{ url_for('static', filename='img/food-icon.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/gold-icon.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/hourglass-icon.webp') }}") }}"><div></div></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-middle">
+                    <div class="unit-upgrades"></div>
+                    <div class="upgrades"></div>
+                </div>
+                <div class="card-bottom">
+                    <div class="unit-stats">
+                        <div>
+                            <div><img src="{{ url_for('static', filename='img/icon-hp.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-melee-attack.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-melee-armor.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-pierce-armor.webp') }}") }}"><div></div></div>
+                        </div>
+                        <div>
+                            <div><img src="{{ url_for('static', filename='img/icon-line-of-sight.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-attack-speed.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-movement-speed.webp') }}") }}"><div></div></div>
+                            <div><div></div></div>
+                        </div>
+                        <div class="range-attr">
+                            <div><img src="{{ url_for('static', filename='img/icon-range.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-frame-delay.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-accuracy.webp') }}") }}"><div></div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-proj-speed.webp') }}") }}"><div></div></div>
+                        </div>
+                        <div>
+                            <div><img src="{{ url_for('static', filename='img/icon-damage-per-minute.webp') }}") }}"><div></div><div>&nbsp/ min</div></div>
+                            <div><img src="{{ url_for('static', filename='img/icon-movement-speed-per-minute.webp') }}") }}"><div></div><div>&nbsp/ min</div></div>
+                        </div>
+                    </div>
+                    <div class="category-title">Armor Classes</div>
+                    <div class="armor-classes">
+                    </div>
+                    <div class="category-title">Attack Bonuses</div>
+                    <div class="attack-bonuses">
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        <div id="footer">
+            <div>
+                <div>This app built by <a href="https://www.youtube.com/channel/UCmFJUeU8Oubp5Neldbq0JRA" target = "_blank">Survivalist</a></div>
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<!--
+To change this license header, choose License Headers in Project Properties.
+To change this template file, choose Tools | Templates
+and open the template in the editor.
+-->
+<html>
+    <head>
+        <title>Unit vs Buildings Tables</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/unit-comparison.css') }}" />
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist/jquery-ui.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
+        <script src="{{ url_for('static', filename='js/shared.js') }}"></script>
+        <style>
+            table{
+            }
+            td, th {
+                width: 4rem;
+                height: 2rem;
+                border: 1px solid #ccc;
+                text-align: center;
+                cursor: pointer;
+                user-select: none;
+            }
+            th {
+                background: lightblue;
+                border-color: black;
+                font-family:"Georgia";
+                font-size: 18px;
+                font-weight: normal;
+            }
+            td {
+                font-family:"Georgia";
+                font-size: 24px;
+            }
+            th div{
+                display: flex;
+                justify-content: space-evenly;
+            }
+            .tablediv{
+                display:inline-block;
+                margin-right:40px;
+            }
+            .tableimg{
+                width: 50px;
+                text-align: center;
+            }
+            body {
+                background-image:none;
+                padding: 1rem;
+                background-color:rgba(0, 0, 0, 0);
+            }
+            .red-background{
+                background-color:rgba(255, 0, 0, 0.5);
+                
+            }
+            .blue-background{
+                background-color:rgba(0, 0, 255, 0.5);
+            }
+        </style>
+    </head>
+    <body>
+        <script>
+            
+            //Income from x tiles away
+            //Tested with / without wheelbarrow
+            //Both tests for wood have double bit axe (no bow saw)
+            //Farms are ranked by efficiency (standard 8 farms around tc)
+            /*let data = {
+                noWheel:{
+                    wood:[428, 464, 521, 577, 633, 689],//200 for res amount
+                    farm:[487, 491, 501, 518, 529, 532, 533, 547]//175 for res amount
+                },
+                wheel:{
+                    wood:[428, 453, 490, 528, 565, 603],
+                    farm:[443, 445, 449, 453, 457, 465, 477, 478]
+                }
+            };
+            function crunchNums(eff, s, label){
+                let tilesAway = eff;
+                let secondsTaken = s;
+                let resAmount = 175;
+                console.log("Tiles away: "+tilesAway+ ". "+label + " wheelbarrow.");
+                console.log("Wood/second: " + (resAmount / secondsTaken).toFixed(2));
+                console.log("Wood/minute: " + (resAmount / secondsTaken * 60).toFixed(2));
+                console.log("Efficiency: "+tilesAway+ ". "+label + " wheelbarrow.");
+                console.log("Food/second: " + (resAmount / secondsTaken).toFixed(2));
+                console.log("Food/minute: " + (resAmount / secondsTaken * 60).toFixed(2));
+            };
+            for(let i = 0; i < data.noWheel.farm.length; i++){
+                crunchNums(i, data.noWheel.farm[i], "Without");
+                crunchNums(i , data.wheel.farm[i], "With");
+            }*/
+    
+            $.getJSON('/data.json', function(data) {
+                console.log(data);
+                function applyUpgradeEffects(
+                    unitData,
+                    locked,
+                    currentUpgradeData,
+                    selectedCiv
+                  ) {
+                    function applyEffect(key, data, upgradeData) {
+                        if (key === 'cost') {
+                            let costKeys = Object.keys(data[key]);
+                            costKeys.forEach(function(k){
+                                unitData.cost[k] = unitData.cost[k] + data[key][k] * locked;
+                            });
+                        } else if (key === 'bonus' || key === 'armorClasses') {
+                          for (let y = 0; y < data[key].length; y++) {
+                            let found = false
+                            for (let x = unitData[key].length - 1; x >= 0; x--) {
+                              if (unitData[key][x][0] === data[key][y][0]) {
+                                unitData[key][x][1] += data[key][y][1] * locked
+                                found = true
+                              }
+                            }
+                            //Add the armor class if it doesn't exist.
+                            if (!found) {
+                              unitData[key].push(Object.assign({}, data[key][y]))
+                            }
+                          }
+                          //Special case for chemistry since it applies to either mAtk or pAtk
+                        } else if (key === 'atk') {
+                          let primaryAtk =
+                            (unitData.mAtk || 0) > (unitData.pAtk || 0) ? 'mAtk' : 'pAtk'
+                          unitData[primaryAtk] += data[key] * locked
+                          key = primaryAtk
+                        } else {
+                          //Determine what operation to apply (+ or *)
+                          let operation = '+'
+                          let amount = data[key]
+                          if (typeof data[key] === 'string') {
+                            operation = data[key][0]
+                            amount = parseFloat(amount.substr(1))
+                          }
+                          switch (operation) {
+                            case '+':
+                              unitData[key] += data[key] * locked
+                              break
+                            case '*':
+                              //If the upgrade is being unlocked
+                              if (locked === 1) {
+                                let origNum = unitData[key]
+                                let appliedAmount = Math.floor(unitData[key] * amount)
+                                upgradeData.appliedAmount = origNum - appliedAmount
+                                unitData[key] = appliedAmount
+                              }
+                              //If the upgrade is being locked, use the value that was gotten when the upgrade was applied.
+                              else {
+                                unitData[key] += upgradeData.appliedAmount
+                              }
+                          }
+                        }
+                      }
+                      for (let i in currentUpgradeData.effects) {
+                        //Apply the unit specific effects as well.
+                        if (i === 'unitSpec') {
+                          //If there is no data written for an advanced class (because it would be the same), look for the data on the base class.
+                          let effects =
+                            currentUpgradeData.effects[i][unitData.unitClass] ||
+                            currentUpgradeData.effects[i][unitData.name]
+                          for (j in effects) {
+                            applyEffect(j, effects, currentUpgradeData)
+                          }
+                        } else if (i === 'civSpec') {
+                          if (currentUpgradeData.effects[i][selectedCiv]) {
+                            let effects = currentUpgradeData.effects[i][selectedCiv]
+                            for (j in effects) {
+                              applyEffect(j, effects, currentUpgradeData)
+                            }
+                          }
+                        } else {
+                          applyEffect(i, currentUpgradeData.effects, currentUpgradeData)
+                        }
+                      }
+                      return unitData;
+                  }
+                function findUpgrade(upgrade){
+                    return data.upgrades.find(function(u){return upgrade === u.name;});
+                }
+                function getUnitData(units){
+                    //Find base unit
+                    let unitData = [];
+                    for(let i = 0; i<units.length; i++){
+                        let ud = units[i];
+                        let unit = ud.name;
+                        let age = ud.age || 1;
+                        let upgrades = ud.upgrades || [];
+                        let found = false;
+                        for(let j = 0;j<data.unitGrid.length; j++){
+                            for(let k = 0; k < data.unitGrid[j].length; k++){
+                                if(data.unitGrid[j][k] === unit && !found){
+                                    let baseUnit = data.units.find(function(u){
+                                        return data.unitGrid[j][0] === u.name;
+                                    });
+                                    baseUnit = $.extend({}, baseUnit);
+                                    baseUnit.cost = Object.assign({}, baseUnit.cost);
+                                    baseUnit.bonus = baseUnit.bonus
+                                      ? baseUnit.bonus.map((a) => Object.assign({}, a))
+                                      : [];
+                                    baseUnit.armorClasses = baseUnit.armorClasses
+                                      ? baseUnit.armorClasses.map((a) => Object.assign({}, a))
+                                      : [];
+                                    //Apply unit upgrades here
+                                    //Go through each of the unit upgrades in order
+                                    if(k > 0){
+                                        for(let l = 1; l < k+1; l++){
+                                            baseUnit = applyUpgradeEffects(baseUnit, 1, findUpgrade(data.unitGrid[j][l]));
+                                            baseUnit.baseUnit = baseUnit.name;
+                                            baseUnit.name = unit;
+                                        }
+                                    }
+                                    if(baseUnit.ageUpgrade){
+                                        for(let l = 0; l < age-1; l++){
+                                            baseUnit = applyUpgradeEffects(baseUnit, 1, {effects:baseUnit.ageUpgrade[l]});
+                                        }
+                                    }
+                                    for(let l = 0; l < upgrades.length; l++){
+                                        baseUnit = applyUpgradeEffects(baseUnit, 1, findUpgrade(upgrades[l]), ud.civ);
+                                    }
+                                    baseUnit.hill = ud.hill || 1;
+
+                                    unitData.push(baseUnit);
+                                    found = true;
+                                }
+                            }
+                        }
+                    }
+                    return unitData;
+                };
+                function displayTables(unitData, buildingData){
+                    function getBonusDealt(attackerBonus, defenderArmor){
+                        let totalBonusDamage = 0;
+                        for (let i = 0; i < attackerBonus.length; i++) {
+                          for (let j = 0; j < defenderArmor.length; j++) {
+                            if (attackerBonus[i][0] === defenderArmor[j][0]) {
+                              totalBonusDamage += Math.max(
+                                0,
+                                attackerBonus[i][1] - defenderArmor[j][1]
+                              );
+                            }
+                          }
+                        }
+                        return totalBonusDamage;
+                    }
+                    function getElevationBonus(attackerElevation, defenderElevation, civ){
+                        if(attackerElevation > defenderElevation){
+                            return civ = "tatars" ? 1.5 : 1.25;
+                        } else if(attackerElevation < defenderElevation){
+                            return 0.75;
+                        } else {
+                            return 1;
+                        }
+                    }
+                    //Make some tables!
+                    let dphT = [["Damage Per Hit"]];
+                    let htdT = [["Hits To Destroy"]];
+                    let ttdT = [["Time To Destroy"]];
+                    let dpmT = [["Damage Per Minute"]];
+                    let rpmT = [["Res/Min To Repair"]];
+                    let nouT = [["# For 2 Repair Vils"]];
+                    let cpdT = [["Damage/Min Per 1 Res"]];
+
+                    for(let j=0;j<buildingData.length;j++){
+                        dphT[0].push(buildingData[j].name);
+                        htdT[0].push(buildingData[j].name);
+                        ttdT[0].push(buildingData[j].name);
+                        dpmT[0].push(buildingData[j].name);
+                        rpmT[0].push(buildingData[j].name);
+                        nouT[0].push(buildingData[j].name);
+                        cpdT[0].push(buildingData[j].name);
+                        for(let i =0 ; i<unitData.length; i++){
+                            if(j === 0){
+                                dphT.push([unitData[i].name]);
+                                htdT.push([unitData[i].name]);
+                                ttdT.push([unitData[i].name]);
+                                dpmT.push([unitData[i].name]);
+                                rpmT.push([unitData[i].name]);
+                                nouT.push([unitData[i].name]);
+                                cpdT.push([unitData[i].name]);
+                            }
+                            let unit = unitData[i];
+                            let bldg = buildingData[j];
+                            let primaryAtk = (unit.mAtk || 0) > (unit.pAtk || 0) ? 'mAtk' : 'pAtk';
+                            let elevation = getElevationBonus(unit.hill, bldg.hill, unit.civ);
+                            //Damage per hit
+                            let dph = Math.max(1, Math.max(0, unit[primaryAtk] - bldg[primaryAtk[0]+"Def"]) + getBonusDealt(unit.bonus, bldg.armorClasses)) * elevation;
+                            //Hits to destroy
+                            let htd = bldg.hp/dph;
+                            //Time to Destroy (in seconds)
+                            let ttd =  htd * unit.rateOfFire;
+                            //Damage per minute
+                            let dpm = dph * (60 / unit.rateOfFire);
+
+                            //Res per minute to repair
+                            let rpm = bldg.cost.wood || bldg.cost.stone;
+                            rpm /= 2;
+                            //Repair rate in hp/min
+                            let repairRate = 750;
+                            if(bldg.name === "town center") rpm = bldg.cost.wood * 2;
+                            //Hp per res
+                            let hpr = bldg.hp / rpm;
+                            rpm = dpm / hpr;
+                            //approx. w/min to idle vil
+                            let idleVil = 23.4;
+                            rpm += idleVil;
+                            //Number of units to force 2 villagers to repair instead of just one
+                            let nou = repairRate / dpm;
+                            
+                            //Cost per damage/min
+                            let resCost = Object.values(unit.cost).reduce((a, b) => a + b, 0);
+                            let cpd = dpm/resCost;
+
+                            dphT[i + 1].push(dph);
+                            htdT[i + 1].push(Math.ceil(htd));
+                            ttdT[i + 1].push(Math.ceil(ttd));
+                            dpmT[i + 1].push(Math.ceil(dpm));
+                            rpmT[i + 1].push(Math.ceil(rpm));
+                            nouT[i + 1].push(Math.ceil(nou));
+                            cpdT[i + 1].push(cpd.toFixed(2));
+                        }
+                    }
+                    function makeTable(tableData){
+                        let table = $('<table>');
+                        for(let i = 0; i< tableData.length; i++){
+                            let row = $('<tr>');
+                            table.append(row);
+                            for (let j = 0; j < tableData[i].length;j++){
+                                let col;
+                                if(i===0 && j===0){
+                                    col = $('<th>');
+                                    col.text(tableData[i][j]);
+                                } else if(i === 0 || j === 0){
+                                    col = $('<th>');
+                                    col.append("<div><img class='tableimg' src="{{ url_for('static', filename='img/"+tableData[i][j]+".webp') }}") }}"></div>");
+                                } else {
+                                    col = $('<td>');
+                                    col.text(tableData[i][j]);
+                                }
+
+                                row.append(col);
+                            }
+                        }
+                        let div = $("<div class='tablediv'>");
+                        div.append(table);
+                        $('body').append(div);
+                    }
+                    makeTable(dphT);
+                    makeTable(htdT);
+                    makeTable(ttdT);
+                    makeTable(dpmT);
+                    makeTable(rpmT);
+                    makeTable(nouT);
+                    makeTable(cpdT);
+                }
+                $("#dark-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"villager", age:0, hill:1, upgrades:[]}, 
+                        {name:"militia", age:0, hill:1, upgrades:[]},
+                        {name:"scout cavalry", age:0, hill:1, upgrades:[]}, 
+                        {name:"eagle scout", age:0, hill:1, upgrades:[]},
+                        {name:"camel scout", age:0, hill:1, upgrades:[]}
+                    ]);
+                    let buildingData = getUnitData([
+                        {name:"house", age:0, hill:1, upgrades:[]}, 
+                        {name:"lumber camp", age:0, hill:1, upgrades:[]}, 
+                        {name:"barracks", age:0, hill:1, upgrades:[]}, 
+                        {name:"palisade wall", age:0, hill:1, upgrades:[]}, 
+                        {name:"palisade gate", age:0, hill:1, upgrades:[]}, 
+                        {name:"dock", age:0, hill:1, upgrades:[]},
+                        {name:"town center", age:0, hill:1, upgrades:[]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+                $("#feudal-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"man-at-arms", age:1, hill:1, upgrades:[]}, 
+                        {name:"scout cavalry", age:1, hill:1, upgrades:[]}, 
+                        {name:"archer", age:1, hill:1, upgrades:["fletching"]}, 
+                        {name:"villager", age:1, hill:1, upgrades:[]}
+                    ]);
+                    let buildingData = getUnitData([
+                        {name:"house", age:1, hill:1, upgrades:[]}, 
+                        {name:"lumber camp", age:1, hill:1, upgrades:[]}, 
+                        {name:"barracks", age:1, hill:1, upgrades:[]}, 
+                        {name:"palisade wall", age:1, hill:1, upgrades:[]}, 
+                        {name:"palisade gate", age:1, hill:1, upgrades:[]}, 
+                        {name:"stone wall", age:1, hill:1, upgrades:[]}, 
+                        {name:"gate", age:1, hill:1, upgrades:[]}, 
+                        {name:"blacksmith", age:1, hill:1, upgrades:[]}, 
+                        {name:"market", age:1, hill:1, upgrades:[]},
+                        {name:"dock", age:1, hill:1, upgrades:[]},
+                        {name:"town center", age:1, hill:1, upgrades:[]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+                $("#infantry-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"militia", age:1, hill:1, upgrades:[]},
+                        {name:"man-at-arms", age:1, hill:1, upgrades:["forging", "supplies"]},
+                        {name:"long swordsman", age:1, hill:1, upgrades:["forging", "iron casting", "arson", "supplies"]},
+                        {name:"two-handed swordsman", age:1, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson", "supplies"]},
+                        {name:"champion", age:1, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson", "supplies"]}
+                    ]);
+                    let buildingData = getUnitData([
+                        {name:"house", age:2, hill:1, upgrades:[]}, 
+                        {name:"lumber camp", age:2, hill:1, upgrades:[]}, 
+                        {name:"barracks", age:2, hill:1, upgrades:[]}, 
+                        {name:"palisade wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"palisade gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"stone wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"blacksmith", age:2, hill:1, upgrades:[]}, 
+                        {name:"market", age:2, hill:1, upgrades:[]},
+                        {name:"dock", age:2, hill:1, upgrades:[]},
+                        {name:"town center", age:2, hill:1, upgrades:[]}, 
+                        {name:"castle", age:2, hill:1, upgrades:[]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+                $("#castle-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"battering ram", age:1, hill:1, upgrades:[]}, 
+                        {name:"battering ram", age:1, hill:1, upgrades:[]}, //6 pikemen garrisoned
+                        {name:"mangonel", age:1, hill:1, upgrades:[]}, 
+                        {name:"mangonel", age:1, hill:2, upgrades:[]}, //hill advantage
+                        {name:"long swordsman", age:1, hill:1, upgrades:["supplies", "forging", "iron casting", "arson"]}, 
+                        {name:"knight", age:1, hill:1, upgrades:["forging", "iron casting"]}
+                    ]);
+                    unitData[1] = applyUpgradeEffects(unitData[1], 1, {
+                        "effects":{
+                            "cost":{
+                                "wood":360//6 pikemen
+                            },
+                            "bonus":[[11, 60]]//add 60 bonus
+                        }
+                    });
+                    let buildingData = getUnitData([
+                        {name:"stone wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"fortified wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"fortified gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"house", age:2, hill:1, upgrades:[]}, 
+                        {name:"barracks", age:2, hill:1, upgrades:[]}, 
+                        {name:"town center", age:2, hill:1, upgrades:[]}, 
+                        {name:"castle", age:2, hill:1, upgrades:[]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+                $("#rams-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"battering ram", age:1, hill:1, upgrades:[]}, 
+                        {name:"armored elephant", age:1, hill:1, upgrades:[]}, 
+                        {name:"capped ram", age:1, hill:1, upgrades:[]}, 
+                        {name:"siege elephant", age:1, hill:1, upgrades:[]}, 
+                        {name:"siege ram", age:1, hill:1, upgrades:[]}
+                    ]);
+                    let buildingData = getUnitData([
+                        {name:"stone wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"fortified wall", age:2, hill:1, upgrades:[]}, 
+                        {name:"gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"fortified gate", age:2, hill:1, upgrades:[]}, 
+                        {name:"house", age:2, hill:1, upgrades:[]}, 
+                        {name:"barracks", age:2, hill:1, upgrades:[]}, 
+                        {name:"town center", age:2, hill:1, upgrades:[]}, 
+                        {name:"castle", age:2, hill:1, upgrades:[]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+                $("#late-siege-button").on("click", function(){
+                    let unitData = getUnitData([
+                        {name:"capped ram", age:3, hill:1, upgrades:["siege engineers"]}, 
+                        {name:"siege elephant", age:3, hill:1, upgrades:["siege engineers"]}, 
+                        {name:"siege ram", age:3, hill:1, upgrades:["siege engineers"]},
+                        {name:"trebuchet unpacked", age:3, hill:1, upgrades:["siege engineers"]},
+                        {name:"bombard cannon", age:3, hill:1, upgrades:["siege engineers"]},
+                        {name:"two-handed swordsman", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson", "supplies"]},
+                        {name:"champion", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson", "supplies"]},
+                        {name:"halberdier", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson"]},
+                        {name:"elite eagle warrior", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace", "arson"]},
+                        {name:"elite eagle warrior", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace", "garland wars","arson"]},
+                        {name:"cavalier", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace"]},
+                        {name:"paladin", age:3, hill:1, upgrades:["forging", "iron casting", "blast furnace"]}
+                    ]);
+                    let buildingData = getUnitData([
+                        {name:"stone wall", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"fortified wall", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"gate", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"fortified gate", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"house", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"barracks", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"town center", age:3, hill:1, upgrades:["masonry"]}, 
+                        {name:"castle", age:3, hill:1, upgrades:["masonry"]}
+                    ]);
+                    displayTables(unitData, buildingData);
+                });
+            });
+            $(document).on("click", "td", function(){
+                if($(this).hasClass("blue-background")){
+                    $(this).removeClass("blue-background");
+                    $(this).addClass("red-background");
+                } else if($(this).hasClass("red-background")){
+                    $(this).removeClass("red-background");
+                } else {
+                    $(this).addClass("blue-background");
+                }
+            });
+            $(document).on("click", "th", function(event){
+                //Remove this th and column/row
+                let rowNum = $(event.target).closest("tr").index();
+                let colNum = $(event.target).closest("th").index();
+                if(rowNum === 0 && colNum === 0) return;
+                
+                let table = $(event.target).closest("table");
+                //Remove column
+                if(rowNum === 0){
+                    let tr = table.children("tr");
+                    tr.each(function(){
+                        $(this).children("td").eq(colNum-1).remove();
+                    });
+                    $(event.target).closest("th").remove();
+                } 
+                //Remove row
+                else {
+                    table.children("tr").eq(rowNum).remove();
+                }
+            });
+            
+        </script>
+        <div id="buttons">
+            <button type="button" id="dark-button">Show Dark Stuff!</button>
+            <button type="button" id="infantry-button">Show Infantry vs Castle BLDS!</button>
+            <button type="button" id="feudal-button">Show Feudal Stuff!</button>
+            <button type="button" id="castle-button">Show Castle Stuff!</button>
+            <button type="button" id="rams-button">Show Rams Stuff!</button>
+            <button type="button" id="late-siege-button">Show Late Siege Stuff (Siege engineers, masonry, w + w/o garland eagles)!</button>
+        </div>
+    </body>
+</html>

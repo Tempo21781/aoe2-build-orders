@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Build Order Helper</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/build-order-helper.css') }}" />
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/jquery-ui-dist/jquery-ui.min.js"></script>
+        <link rel="shortcut icon" href="favicon.ico" type="image/x-icon" />
+        <script src="{{ url_for('static', filename='js/shared.js') }}"></script>
+        <script src="{{ url_for('static', filename='build-order-helper.js') }}"></script>
+    </head>
+    <body>
+        
+        <div id="container">
+            <div id="options">
+                <div id="new-build"></div>
+                <div id="load-build"></div>
+                <div id="save-build"></div>
+            </div>
+            <div id="build-order">
+                <div id="current-resources">
+                    <div class="resource">
+                        <div class="res-icon"><img src="{{ url_for('static', filename='img/food-icon.webp') }}") }}"></div>
+                        <div class="res-num"><div>200</div></div>
+                        <div class="res-vil-num"></div>
+                    </div>
+                    <div class="resource">
+                        <div class="res-icon"><img src="{{ url_for('static', filename='img/wood-icon.webp') }}") }}"></div>
+                        <div class="res-num"><div>200</div></div>
+                        <div class="res-vil-num"></div>
+                    </div>
+                    <div class="resource">
+                        <div class="res-icon"><img src="{{ url_for('static', filename='img/gold-icon.webp') }}") }}"></div>
+                        <div class="res-num"><div>100</div></div>
+                        <div class="res-vil-num"></div>
+                    </div>
+                    <div class="resource">
+                        <div class="res-icon"><img src="{{ url_for('static', filename='img/stone-icon.webp') }}") }}"></div>
+                        <div class="res-num"><div>200</div></div>
+                        <div class="res-vil-num"></div>
+                    </div>
+                    <div class="population-limit">
+                        <div class="pop-icon"><img src="{{ url_for('static', filename='img/population-icon.webp') }}") }}"></div>
+                        <div class="pop-current"><div>4</div></div>
+                        <div class="pop-slash"><div>/</div></div>
+                        <div class="pop-max">5</div>
+                    </div>
+                    <div class="idle-villagers">
+                        <div class="idle-icon"><img src="{{ url_for('static', filename='img/idle-villager.webp') }}") }}"></div>
+                        <div class="idle-num"><div>0</div></div>
+                    </div>
+                </div>
+                <div id="items-available-to-create"></div>
+                <div id="resources-available"></div>
+                <div id="timeline"></div>
+            <div></div>
+        </div>
+        <div id="footer">
+            <div>
+                <div>This app built by <a href="https://www.youtube.com/channel/UCmFJUeU8Oubp5Neldbq0JRA" target = "_blank">Survivalist</a></div>
+            </div>
+        </div>
+    </body>
+</html>

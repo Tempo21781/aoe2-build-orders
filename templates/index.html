@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Home - AOE2 Build Orders{% endblock %}
+
+{% block content %}
+<h1>Welcome to AOE2 Build Orders</h1>
+<p>Your resource for Age of Empires II build orders and strategies.</p>
+
+<div class="features">
+    <div class="feature-card">
+        <h2>Build Orders</h2>
+        <p>Browse and create build orders for different civilizations and strategies.</p>
+        <a href="{{ url_for('build_orders.list_build_orders') }}" class="btn">View Build Orders</a>
+    </div>
+    
+    <div class="feature-card">
+        <h2>Tools</h2>
+        <p>Useful tools and calculators for AOE2 gameplay.</p>
+        <a href="{{ url_for('main.tools') }}" class="btn">Explore Tools</a>
+    </div>
+</div>
+{% endblock %}
+

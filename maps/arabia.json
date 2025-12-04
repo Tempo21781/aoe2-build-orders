@@ -6,6 +6,20 @@
         "gold": 100,
         "stone": 200
     },
+    "startingUnits": [
+        {
+            "name": "villager",
+            "count": 3
+        },
+        {
+            "name": "town center",
+            "count": 1
+        },
+        {
+            "name": "scout",
+            "count": 1
+        }
+    ],
     "resources": [
         {
             "name": "berries",
@@ -56,6 +70,21 @@
             "name": "stone",
             "tiles": 4,
             "dist": [10, 15]
+        },
+        {
+            "name": "sheep",
+            "tiles": 4,
+            "dist": [8, 12]
+        },
+        {
+            "name": "sheep",
+            "tiles": 2,
+            "dist": [14, 30]
+        },
+        {
+            "name": "sheep",
+            "tiles": 2,
+            "dist": [14, 30]
         }
     ]
 }

@@ -6,6 +6,54 @@
 <h1>Build Orders</h1>
 <p>Browse and manage your AOE2 build orders.</p>
 
+<div id="selection-container" style="margin-bottom: 20px; padding: 15px; background-color: #f5f5f5; border-radius: 5px;">
+    <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+        <div>
+            <label for="map-select" style="display: block; margin-bottom: 5px; font-weight: bold;">Map:</label>
+            <select id="map-select" style="padding: 8px; min-width: 150px; font-size: 14px;">
+                <option value="">Select a map...</option>
+                {% for map in maps %}
+                <option value="{{ map }}">{{ map|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="civ-select" style="display: block; margin-bottom: 5px; font-weight: bold;">Civilization:</label>
+            <select id="civ-select" style="padding: 8px; min-width: 200px; font-size: 14px;">
+                <option value="">Select a civilization...</option>
+                {% for civ in civs %}
+                <option value="{{ civ.name }}">{{ civ.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div id="starting-info" style="margin-top: 20px; display: none;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <h3 style="margin-top: 0;">Starting Information</h3>
+                <div id="starting-resources" style="margin-bottom: 15px;">
+                    <h4>Starting Resources:</h4>
+                    <div id="resources-display" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
+                </div>
+                <div id="starting-units">
+                    <h4>Starting Units:</h4>
+                    <div id="units-display" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
+                </div>
+            </div>
+            <div id="bonus-descriptions-container" style="display: none;">
+                <h3 style="margin-top: 0;">Civilization Bonuses</h3>
+                <div id="bonus-descriptions" style="background-color: white; padding: 15px; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Pass civs data to JavaScript
+        window.civsData = {{ civs|tojson }};
+    </script>
+</div>
+
 <div id="build-orders-container">
     <div id="build-orders-list">
         <!-- Build orders will be loaded here -->

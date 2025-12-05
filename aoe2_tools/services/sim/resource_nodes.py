@@ -1,0 +1,169 @@
+# aoe2_tools/services/sim/resource_nodes.py
+
+from dataclasses import dataclass, field
+from typing import Set
+from aoe2_tools.services.sim.constants import (
+    GATHER_RATES,
+    FOOD_DECAY_RATES,
+    FOOD_AMOUNTS,
+    BUILDINGS,
+    UNITS,
+    TECHS,
+)
+
+
+@dataclass
+class ResourceNode:
+    id: str
+    type: str                  # "wood", "gold", "sheep", "hunt", "boar", "berries", "building_work", "work"
+    subtype: str = ""          # "produce" or "research" (only for type="work")
+    item: str = ""             # unit or tech name (work nodes)
+    remaining: float = 0.0
+    rate_per_unit: float = 1.0
+    decay_per_second: float = 0.0
+    workers: Set[str] = field(default_factory=set)
+    discovered: bool = True
+
+    def add_worker(self, unit_id: str):
+        self.workers.add(unit_id)
+
+    def remove_worker(self, unit_id: str):
+        self.workers.discard(unit_id)
+
+    def total_work_rate(self):
+        vils = len(self.workers)
+        if vils == 0:
+            return 0.0
+
+        if self.type == "building_work":
+            return (vils + 2) / 3.0
+
+        return self.rate_per_unit * vils
+
+
+# -----------------------------
+# Gatherables
+# -----------------------------
+
+def create_wood_node(id: str, amount: float) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="wood",
+        remaining=amount,
+        rate_per_unit=GATHER_RATES["Wood"],
+    )
+
+
+def create_gold_node(id: str, amount: float) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="gold",
+        remaining=amount,
+        rate_per_unit=GATHER_RATES["Gold"],
+    )
+
+
+def create_stone_node(id: str, amount: float) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="stone",
+        remaining=amount,
+        rate_per_unit=GATHER_RATES["Stone"],
+    )
+
+
+def create_berries_node(id: str, amount: float) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="berries",
+        remaining=amount,
+        rate_per_unit=GATHER_RATES["Berries"],
+    )
+
+
+# -----------------------------
+# Decaying Food Pools
+# -----------------------------
+
+def create_sheep_node(id: str) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="sheep",
+        remaining=FOOD_AMOUNTS["Sheep"],
+        rate_per_unit=GATHER_RATES["Sheep"],
+        decay_per_second=FOOD_DECAY_RATES["Sheep"],
+        discovered=True,
+    )
+
+
+def create_deer_node(id: str) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="hunt",
+        remaining=FOOD_AMOUNTS["Deer"],
+        rate_per_unit=GATHER_RATES["Hunt"],
+        decay_per_second=FOOD_DECAY_RATES["Hunt"],
+        discovered=True,
+    )
+
+
+def create_boar_node(id: str) -> ResourceNode:
+    return ResourceNode(
+        id=id,
+        type="boar",
+        remaining=FOOD_AMOUNTS["Boar"],
+        rate_per_unit=GATHER_RATES["Hunt"],
+        decay_per_second=FOOD_DECAY_RATES["Boar"],
+        discovered=True,
+    )
+
+
+# -----------------------------
+# Building Work
+# -----------------------------
+
+def create_build_work_node(id: str, building_type: str) -> ResourceNode:
+    data = BUILDINGS.get(building_type)
+    if not data:
+        raise ValueError(f"Unknown building type: {building_type}")
+
+    work_amount = data["work"]
+
+    return ResourceNode(
+        id=id,
+        type="building_work",
+        subtype="",
+        item=building_type,
+        remaining=work_amount,
+        rate_per_unit=1.0,
+    )
+
+
+# -----------------------------
+# Unified Work Nodes (produce and research)
+# -----------------------------
+
+def create_work_node(id: str, subtype: str, item: str) -> ResourceNode:
+    if subtype == "produce":
+        data = UNITS.get(item)
+        if not data:
+            raise ValueError(f"Unknown unit type: {item}")
+        remaining = data["time"]
+
+    elif subtype == "research":
+        data = TECHS.get(item)
+        if not data:
+            raise ValueError(f"Unknown tech: {item}")
+        remaining = data["time"]
+
+    else:
+        raise ValueError(f"Invalid work subtype: {subtype}")
+
+    return ResourceNode(
+        id=id,
+        type="work",
+        subtype=subtype,
+        item=item,
+        remaining=remaining,
+        rate_per_unit=1.0,
+    )

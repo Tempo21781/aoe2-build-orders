@@ -28,24 +28,9 @@
         </div>
     </div>
     
-    <div id="starting-info" style="margin-top: 20px; display: none;">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-            <div>
-                <h3 style="margin-top: 0;">Starting Information</h3>
-                <div id="starting-resources" style="margin-bottom: 15px;">
-                    <h4>Starting Resources:</h4>
-                    <div id="resources-display" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
-                </div>
-                <div id="starting-units">
-                    <h4>Starting Units:</h4>
-                    <div id="units-display" style="display: flex; gap: 20px; flex-wrap: wrap;"></div>
-                </div>
-            </div>
-            <div id="bonus-descriptions-container" style="display: none;">
-                <h3 style="margin-top: 0;">Civilization Bonuses</h3>
-                <div id="bonus-descriptions" style="background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
-            </div>
-        </div>
+    <div id="bonus-descriptions-container" style="margin-top: 20px; display: none;">
+        <h3 style="margin-top: 0;">Civilization Bonuses</h3>
+        <div id="bonus-descriptions" style="background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
     </div>
     
     <script>
@@ -88,6 +73,16 @@
         </div>
     </div>
     
+    <!-- Villager Actions -->
+    <div style="margin-bottom: 20px;">
+        <h3 style="margin-bottom: 10px; font-size: 16px;">Villager Actions</h3>
+        <div id="villager-actions" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+            <div class="action-icon" data-action-type="villager" data-action="assign" title="Assign Villager" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/villager.webp') }}" class="icon-big" alt="Assign Villager">
+            </div>
+        </div>
+    </div>
+    
     <!-- Villager Build Actions -->
     <div style="margin-bottom: 20px;">
         <h3 style="margin-bottom: 10px; font-size: 16px;">Villager Build Actions</h3>
@@ -117,6 +112,9 @@
             <div class="action-icon" data-action-type="tc" data-action="villager" title="Villager" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
                 <img src="{{ url_for('static', filename='img/villager.webp') }}" class="icon-big" alt="Villager">
             </div>
+            <div class="action-icon" data-action-type="tc" data-action="loom" title="Loom" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
+                <img src="{{ url_for('static', filename='img/loom.webp') }}" class="icon-big" alt="Loom">
+            </div>
             <div class="action-icon" data-action-type="tc" data-action="feudal" title="Feudal Age" style="padding: 5px; filter: brightness(50%); cursor: pointer;">
                 <img src="{{ url_for('static', filename='img/feudal age.webp') }}" class="icon-big" alt="Feudal Age">
             </div>
@@ -137,6 +135,52 @@
     </div>
 </div>
 
+<!-- Assign Villager Modal -->
+<div id="assign-villager-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background-color: rgba(245, 245, 245, 0.95); padding: 30px; border-radius: 10px; min-width: 400px; max-width: 500px;">
+        <h2 style="margin-top: 0; margin-bottom: 20px;">Assign Villager to Task</h2>
+        <div style="margin-bottom: 15px;">
+            <label for="assign-villager-id" style="display: block; margin-bottom: 5px; font-weight: bold;">Villager ID:</label>
+            <select id="assign-villager-id" style="width: 100%; padding: 8px; font-size: 14px;">
+                <option value="">Select a villager...</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label for="assign-world-task" style="display: block; margin-bottom: 5px; font-weight: bold;">World Task:</label>
+            <select id="assign-world-task" style="width: 100%; padding: 8px; font-size: 14px;">
+                <option value="">Select a task...</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button id="assign-villager-cancel" style="padding: 10px 20px; background-color: #ccc; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">Cancel</button>
+            <button id="assign-villager-submit" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 14px;">Assign</button>
+        </div>
+    </div>
+</div>
+
+<div id="simulation-response-container" style="margin-bottom: 20px; padding: 15px; background-color: rgba(245, 245, 245, 0.3); border-radius: 5px; display: none;">
+    <h2 style="margin-top: 0;">Simulation Response</h2>
+    
+    <!-- Resource Graph -->
+    <div id="resource-graph-container" style="margin-bottom: 20px; background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px;">
+        <h3 style="margin-top: 0; margin-bottom: 15px;">Resource Over Time</h3>
+        <canvas id="resource-chart" style="max-height: 400px;"></canvas>
+    </div>
+    
+    <!-- Gantt Chart -->
+    <div id="gantt-chart-container" style="margin-bottom: 20px; background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px;">
+        <h3 style="margin-top: 0; margin-bottom: 15px;">World Tasks Gantt Chart</h3>
+        <div id="gantt-chart-wrapper" style="overflow-x: auto; overflow-y: visible;">
+            <div id="gantt-chart" style="position: relative; min-height: 300px;"></div>
+        </div>
+    </div>
+    
+    <!-- JSON Response -->
+    <div id="simulation-response" style="background-color: rgba(255, 255, 255, 0.3); padding: 15px; border-radius: 5px; max-height: 600px; overflow-y: auto;">
+        <pre id="simulation-response-json" style="margin: 0; white-space: pre-wrap; word-wrap: break-word; font-family: monospace; font-size: 12px;"></pre>
+    </div>
+</div>
+
 <div id="build-orders-container">
     <div id="build-orders-list">
         <!-- Build orders will be loaded here -->
@@ -145,6 +189,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{{ url_for('static', filename='js/build_orders.js') }}"></script>
 {% endblock %}
 

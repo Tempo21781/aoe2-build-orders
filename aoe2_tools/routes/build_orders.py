@@ -55,83 +55,41 @@ def api_map(map_name):
 @build_orders_bp.route("/simulate", methods=["POST"])
 def simulate_build_order():
     """
-    Run the build-order simulation for the given steps.
+    Run the build-order simulation using the new world-task architecture.
 
-    Expected JSON shape from the frontend:
-
+    Accepts payload:
     {
-      "steps": [
-        {
-          "at": { "kind": "at_time", "value": 0 },
-          "actor_type": "TC",
-          "action_type": "TC_QUEUE_VILS",
-          "params": { "count": 3 }
+        "steps": [
+            {
+                "actor_type": "Villager",
+                "action_type": "gather",
+                "params": { "resource": "Wood" }
+            },
+            {
+                "actor_type": "Villager",
+                "action_type": "build",
+                "params": { "building_type": "House", "id": 3 }
+            }
+        ],
+        "starting_state": {
+            "food": 200,
+            "wood": 200,
+            "gold": 100,
+            "stone": 200,
+            "villagers": 3
         },
-        {
-          "at": { "kind": "at_villager_pop", "value": 3 },
-          "actor_type": "Villagers",
-          "action_type": "VIL_ASSIGN_GATHER",
-          "params": { "count": 3, "resource_type": "Sheep" }
-        }
-      ],
-      "max_time": 600  # optional, seconds
+        "max_time": 600
     }
     """
+
     payload = request.get_json(force=True) or {}
-    raw_steps = payload.get("steps", [])
-    max_time = int(payload.get("max_time", 15 * 60))
 
-    # Convert raw JSON steps into PlannedStep objects
-    steps: list[PlannedStep] = []
-    for i, raw in enumerate(raw_steps, start=1):
-        at_raw = raw.get("at", {})
-        trigger = StepTrigger(
-            kind=at_raw.get("kind", "at_time"),
-            value=int(at_raw.get("value", 0)),
-        )
-
-        step = PlannedStep(
-            id=i,
-            at=trigger,
-            actor_type=raw.get("actor_type", "TC"),
-            action_type=raw.get("action_type", "TC_QUEUE_VILS"),
-            params=raw.get("params", {}) or {},
-        )
-        steps.append(step)
-
-    settings = SimSettings(
-        max_time=max_time,
-        # let the stop-when-TC-idle logic kick in
-        stop_when_tc_idle=True,
+    from aoe2_tools.services.build_orders import (
+        run_simulation_from_payload,
+        serialize_simulation_result,
     )
 
-    result = simulate(steps, settings)
-
-    # Serialise result into JSON the frontend can easily consume
-    response = {
-        "time": result.state.time_series,
-        "resources": {
-            "food": result.state.food_series,
-            "wood": result.state.wood_series,
-            "gold": result.state.gold_series,
-            "stone": result.state.stone_series,
-        },
-        "age": result.state.age,
-        "villagers": [
-            {
-                "id": vid,
-                "tasks": [
-                    {
-                        "kind": task.kind,
-                        "start_time": task.start_time,
-                        "end_time": task.end_time,
-                        "data": task.data,
-                    }
-                    for task in tasks
-                ],
-            }
-            for vid, tasks in result.villager_timelines.items()
-        ],
-    }
+    result = run_simulation_from_payload(payload)
+    response = serialize_simulation_result(result)
 
     return jsonify(response)

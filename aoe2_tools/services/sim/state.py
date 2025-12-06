@@ -33,6 +33,10 @@ class GameState:
     units: Dict[str, Unit] = field(default_factory=dict)
     resources: Dict[str, object] = field(default_factory=dict)
     pending_actions: Dict[str, List] = field(default_factory=dict)
+    # Step-based action system
+    action_ids: Dict[str, str] = field(default_factory=dict)  # action_id -> unit_id
+    completed_actions: set = field(default_factory=set)  # Set of completed action IDs
+    unit_steps: Dict[str, List] = field(default_factory=dict)  # unit_id -> list of steps
 
     time_series: List[int] = field(default_factory=list)
     food_series: List[float] = field(default_factory=list)

@@ -1,0 +1,103 @@
+payload
+"vil-1": [
+        {
+          "actions": [
+            {
+              "action_type": "build",
+              "id": "vil-1-action-5",
+              "params": {
+                "_cost_paid": true,
+                "_target_building_id": "House-1",
+                "_work_created": true,
+                "building_type": "House",
+                "target": "House-1"
+              },
+              "priority": 0,
+              "target": "House-1"
+            },
+            {
+              "action_type": "gather",
+              "id": "vil-1-action-6",
+              "params": {
+                "resource": "sheep"
+              },
+              "priority": 1,
+              "target": "sheep-1"
+            }
+          ],
+          "id": "step-2",
+          "trigger": "on_creation"
+        }
+\Response
+"vil-1": {
+      "timeline": [
+        {
+          "action_id": "vil-1-action-6",
+          "data": {
+            "resource": "sheep"
+          },
+          "end": 110,
+          "kind": "gather",
+          "start": 0,
+          "target": "sheep-1"
+        },
+        {
+          "data": {},
+          "end": 111,
+          "kind": "idle",
+          "start": 110,
+          "target": null
+        },
+        {
+          "data": {
+            "resource": "sheep"
+          },
+          "end": null,
+          "kind": "gather",
+          "start": 111,
+          "target": "sheep-2"
+        }
+      ],
+      "type": "villager"
+    },
+    "vil-2": {
+      "timeline": [
+        {
+          "action_id": "vil-2-action-8",
+          "data": {
+            "resource": "sheep"
+          },
+          "end": 110,
+          "kind": "gather",
+          "start": 0,
+          "target": "sheep-1"
+        },
+        {
+          "data": {},
+          "end": 111,
+          "kind": "idle",
+          "start": 110,
+          "target": null
+        },
+        {
+          "data": {
+            "resource": "sheep"
+          },
+          "end": null,
+          "kind": "gather",
+          "start": 111,
+          "target": "sheep-2"
+        }
+      ],
+      "type": "villager"
+    },
+    "vil-3": {
+      "timeline": [],
+      "type": "villager"
+    },
+    "vil-4": {
+      "timeline": [],
+      "type": "villager"
+    }
+  }
+}

@@ -15,10 +15,13 @@
       tc: true,
     },
     units: {},
-    actions: {},
+    actions: {}, // Old format - will be migrated to steps
+    steps: {}, // New format: unitId -> array of steps
     simResult: null,
     selectedUnits: new Set(),
     originalUnitIds: new Set(), // Track which units are original (not created during simulation)
+    nextActionId: 1, // Counter for generating unique action IDs
+    nextStepId: 1, // Counter for generating unique step IDs
   };
 
   let resourceChart = null;
@@ -72,24 +75,30 @@
   function initDefaultUnits() {
     state.units = {};
     state.actions = {};
+    state.steps = {};
     state.selectedUnits.clear();
     state.originalUnitIds.clear();
+    state.nextActionId = 1;
+    state.nextStepId = 1;
 
     const vils = state.startingState.villagers;
     for (let i = 1; i <= vils; i++) {
       const id = `vil-${i}`;
       state.units[id] = { type: "villager" };
       state.actions[id] = [];
+      state.steps[id] = [];
       state.originalUnitIds.add(id);
     }
     if (state.startingState.scout) {
       state.units["scout-1"] = { type: "scout" };
       state.actions["scout-1"] = [];
+      state.steps["scout-1"] = [];
       state.originalUnitIds.add("scout-1");
     }
     if (state.startingState.tc) {
       state.units["tc-1"] = { type: "tc" };
       state.actions["tc-1"] = [];
+      state.steps["tc-1"] = [];
       state.originalUnitIds.add("tc-1");
     }
   }
@@ -156,49 +165,561 @@
     openActionsModal();
   }
 
-  function openActionsModal() {
+  async function openActionsModal() {
     const backdrop = document.getElementById("actions-modal-backdrop");
     const titleEl = document.getElementById("actions-modal-title");
     const subtitleEl = document.getElementById("actions-modal-subtitle");
-    const btnContainer = document.getElementById("actions-modal-buttons");
-    if (!backdrop || !titleEl || !subtitleEl || !btnContainer) return;
+    const stepsContainer = document.getElementById("actions-modal-steps-container");
+    const actionsList = document.getElementById("actions-modal-actions-list");
+    const addStepBtn = document.getElementById("actions-modal-add-step");
+    const saveBtn = document.getElementById("actions-modal-save");
+    
+    if (!backdrop || !titleEl || !subtitleEl || !stepsContainer || !actionsList) return;
 
     const ids = Array.from(state.selectedUnits);
     if (!ids.length) return;
 
-    const unitTypes = new Set(ids.map((id) => state.units[id]?.type || "unknown"));
-    let label = "";
-    if (unitTypes.size === 1) {
-      const ut = unitTypes.values().next().value;
-      label = `${ids.length} × ${ut}`;
-    } else {
-      label = `${ids.length} units (mixed)`;
+    // For now, only support single unit selection for steps
+    const unitId = ids[0];
+    const unit = state.units[unitId];
+    if (!unit) return;
+
+    titleEl.textContent = `Actions: ${unitId}`;
+    subtitleEl.textContent = `${unit.type}`;
+
+    // Initialize steps if not exists
+    if (!state.steps[unitId]) {
+      state.steps[unitId] = [];
     }
 
-    titleEl.textContent = "Select action";
-    subtitleEl.textContent = label;
+    // Render steps
+    renderStepsModal(unitId, stepsContainer);
 
-    btnContainer.innerHTML = "";
+    // Show loading state
+    actionsList.innerHTML = "<div style='color:#aaa; font-size:12px;'>Loading available actions...</div>";
 
-    const actions = buildAvailableActions(unitTypes);
-    actions.forEach((a) => {
-      const btn = document.createElement("button");
-      btn.textContent = a.label;
-      btn.style.padding = "8px 10px";
-      btn.style.background = "#cc0000";
-      btn.style.color = "#fff";
-      btn.style.border = "none";
-      btn.style.borderRadius = "4px";
-      btn.style.cursor = "pointer";
-      btn.style.fontSize = "12px";
-      btn.addEventListener("click", () => {
-        applyChosenActionToSelection(a);
-        hideActionsModal();
+    // Build request payload
+    const builtUnits = Object.values(state.units).map(u => ({ type: u.type }));
+    const researchedTechs = extractResearchedTechs();
+
+    // Fetch available actions from API (what this unit can do)
+    try {
+      const response = await fetch("/build-orders/api/available-actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          unit_type: unit.type,
+          units: builtUnits,
+          techs: researchedTechs
+        })
       });
-      btnContainer.appendChild(btn);
-    });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      // Render action palette with API response (available actions for this unit)
+      renderActionPalette(data.actions || [], actionsList, unitId);
+    } catch (error) {
+      console.error("Failed to fetch available actions:", error);
+      actionsList.innerHTML = `<div style='color:#f44; font-size:12px;'>Error loading actions: ${error.message}</div>`;
+    }
+
+    // Add step button
+    if (addStepBtn) {
+      addStepBtn.onclick = () => addStep(unitId, stepsContainer);
+    }
+
+    // Save button
+    if (saveBtn) {
+      saveBtn.onclick = () => {
+        saveStepsForUnit(unitId);
+        hideActionsModal();
+        runSimulation();
+      };
+    }
 
     backdrop.style.display = "flex";
+  }
+
+  function extractResearchedTechs() {
+    // Extract researched techs from simulation result
+    // A research is considered complete if it has an end time in the timeline
+    const techs = [];
+    if (state.simResult && state.simResult.units) {
+      Object.values(state.simResult.units).forEach(unit => {
+        if (unit.timeline) {
+          unit.timeline.forEach(action => {
+            if (action.kind === "research" && action.end !== null && action.end !== undefined) {
+              // Research action with an end time means it completed
+              const techName = action.data?.tech;
+              if (techName && !techs.includes(techName)) {
+                techs.push(techName);
+              }
+            }
+          });
+        }
+      });
+    }
+    return techs;
+  }
+
+  function extractAvailableActionsFromResult(unitType) {
+    // Extract available actions from the simulation result
+    // This allows users to see what actions were actually executed and use them as triggers
+    const actions = [];
+    const seenActions = new Set(); // Track unique actions to avoid duplicates
+
+    if (!state.simResult || !state.simResult.units) {
+      return actions;
+    }
+
+    // Normalize unit type for comparison
+    const unitTypeNormalized = unitType.toLowerCase();
+
+    // Extract actions from all units in the simulation result
+    Object.values(state.simResult.units).forEach(unit => {
+      if (!unit.timeline) return;
+
+      unit.timeline.forEach(action => {
+        // Skip blank, idle, and walk actions
+        if (action.kind === "blank" || action.kind === "idle" || action.kind === "walk") {
+          return;
+        }
+
+        // Create a unique key for this action type
+        let actionKey = action.kind;
+        if (action.data) {
+          if (action.kind === "gather" && action.data.resource) {
+            actionKey = `${action.kind}_${action.data.resource}`;
+          } else if (action.kind === "build" && action.data.building_type) {
+            actionKey = `${action.kind}_${action.data.building_type}`;
+          } else if (action.kind === "produce" && action.data.unit_type) {
+            actionKey = `${action.kind}_${action.data.unit_type}`;
+          } else if (action.kind === "research" && action.data.tech) {
+            actionKey = `${action.kind}_${action.data.tech}`;
+          }
+        }
+
+        // Only add if we haven't seen this action type before
+        if (!seenActions.has(actionKey)) {
+          seenActions.add(actionKey);
+
+          // Create action object in the format expected by renderActionPalette
+          const actionObj = {
+            kind: action.kind,
+            params: {},
+            label: getActionLabelFromResult(action)
+          };
+
+          // Add specific params based on action type
+          if (action.kind === "gather" && action.data?.resource) {
+            actionObj.params.resource = action.data.resource;
+          } else if (action.kind === "build" && action.data?.building_type) {
+            actionObj.params.building_type = action.data.building_type;
+          } else if (action.kind === "produce" && action.data?.unit_type) {
+            actionObj.params.unit_type = action.data.unit_type;
+          } else if (action.kind === "research" && action.data?.tech) {
+            actionObj.params.tech = action.data.tech;
+          }
+
+          actions.push(actionObj);
+        }
+      });
+    });
+
+    return actions;
+  }
+
+  function getActionLabelFromResult(action) {
+    // Generate a human-readable label from a simulation result action
+    if (action.kind === "gather" && action.data?.resource) {
+      return `Gather ${action.data.resource.charAt(0).toUpperCase() + action.data.resource.slice(1)}`;
+    } else if (action.kind === "build" && action.data?.building_type) {
+      return `Build ${action.data.building_type}`;
+    } else if (action.kind === "produce" && action.data?.unit_type) {
+      return `Produce ${action.data.unit_type}`;
+    } else if (action.kind === "research" && action.data?.tech) {
+      return `Research ${action.data.tech}`;
+    } else if (action.kind === "lure_deer") {
+      return "Lure Deer";
+    } else if (action.kind === "lure_boar") {
+      return "Lure Boar";
+    } else if (action.kind === "scout") {
+      return "Scout";
+    }
+    return action.kind || "Unknown";
+  }
+
+  function renderStepsModal(unitId, container) {
+    container.innerHTML = "";
+    const steps = state.steps[unitId] || [];
+
+    steps.forEach((step, stepIndex) => {
+      const stepCol = createStepColumn(unitId, step, stepIndex);
+      container.appendChild(stepCol);
+    });
+
+    // Add "Add Step" column if no steps
+    if (steps.length === 0) {
+      const addCol = document.createElement("div");
+      addCol.style.cssText = "min-width:200px; padding:10px; border:2px dashed #555; border-radius:4px; text-align:center; cursor:pointer;";
+      addCol.textContent = "Add Step +";
+      addCol.onclick = () => addStep(unitId, container);
+      container.appendChild(addCol);
+    }
+  }
+
+  function createStepColumn(unitId, step, stepIndex) {
+    const col = document.createElement("div");
+    col.style.cssText = "min-width:200px; padding:10px; border:1px solid #444; border-radius:4px; background:rgba(255,255,255,0.03);";
+    col.dataset.stepIndex = stepIndex;
+
+    // Step header with trigger dropdown
+    const header = document.createElement("div");
+    header.style.marginBottom = "10px";
+
+    const triggerLabel = document.createElement("label");
+    triggerLabel.textContent = "Trigger:";
+    triggerLabel.style.display = "block";
+    triggerLabel.style.fontSize = "11px";
+    triggerLabel.style.marginBottom = "4px";
+    triggerLabel.style.color = "#aaa";
+
+    // Create searchable dropdown wrapper
+    const triggerWrapper = document.createElement("div");
+    triggerWrapper.style.position = "relative";
+
+    const triggerInput = document.createElement("input");
+    triggerInput.type = "text";
+    triggerInput.style.cssText = "width:100%; padding:4px; background:#222; color:#fff; border:1px solid #555; border-radius:3px; font-size:11px; box-sizing:border-box;";
+    triggerInput.placeholder = "Search trigger...";
+    triggerInput.value = getTriggerLabel(step.trigger || "on_creation", unitId);
+
+    const triggerDropdown = document.createElement("div");
+    triggerDropdown.style.cssText = "display:none; position:absolute; top:100%; left:0; right:0; background:#222; border:1px solid #555; border-radius:3px; max-height:200px; overflow-y:auto; z-index:1000; margin-top:2px;";
+    triggerDropdown.className = "trigger-dropdown";
+
+    // Populate trigger options
+    const triggerOptions = getAllActionTriggers(unitId);
+    triggerOptions.forEach(opt => {
+      const option = document.createElement("div");
+      option.style.cssText = "padding:6px 8px; cursor:pointer; font-size:11px;";
+      option.textContent = opt.label;
+      option.dataset.value = opt.value;
+      option.onmouseover = () => option.style.background = "#333";
+      option.onmouseout = () => option.style.background = "";
+      option.onclick = () => {
+        step.trigger = opt.value;
+        triggerInput.value = opt.label;
+        triggerDropdown.style.display = "none";
+      };
+      triggerDropdown.appendChild(option);
+    });
+
+    triggerInput.onfocus = () => {
+      triggerDropdown.style.display = "block";
+      filterTriggerOptions(triggerInput.value, triggerDropdown);
+    };
+
+    triggerInput.onblur = () => {
+      // Delay to allow click on option
+      setTimeout(() => {
+        triggerDropdown.style.display = "none";
+      }, 200);
+    };
+
+    triggerInput.oninput = () => {
+      filterTriggerOptions(triggerInput.value, triggerDropdown);
+    };
+
+    triggerWrapper.appendChild(triggerInput);
+    triggerWrapper.appendChild(triggerDropdown);
+
+    header.appendChild(triggerLabel);
+    header.appendChild(triggerWrapper);
+    col.appendChild(header);
+
+    // Actions list (draggable)
+    const actionsContainer = document.createElement("div");
+    actionsContainer.className = "step-actions-list";
+    actionsContainer.style.cssText = "min-height:100px; margin-top:10px;";
+
+    step.actions.forEach((action, actionIndex) => {
+      const actionEl = createActionItem(unitId, stepIndex, action, actionIndex);
+      actionsContainer.appendChild(actionEl);
+    });
+
+    col.appendChild(actionsContainer);
+
+    // Delete step button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "Delete Step";
+    deleteBtn.style.cssText = "margin-top:10px; padding:4px 8px; font-size:11px; background:#cc0000; color:#fff; border:none; border-radius:3px; cursor:pointer; width:100%;";
+    deleteBtn.onclick = (e) => {
+      e.stopPropagation();
+      state.steps[unitId].splice(stepIndex, 1);
+      const stepsContainer = document.getElementById("actions-modal-steps-container");
+      if (stepsContainer) {
+        renderStepsModal(unitId, stepsContainer);
+      }
+    };
+    col.appendChild(deleteBtn);
+
+    // Make actions container droppable
+    makeDroppable(actionsContainer, unitId, stepIndex);
+
+    return col;
+  }
+
+  function createActionItem(unitId, stepIndex, action, actionIndex) {
+    const item = document.createElement("div");
+    item.style.cssText = "padding:6px; margin-bottom:4px; background:#333; border-radius:3px; cursor:move; font-size:11px;";
+    item.draggable = true;
+    item.dataset.actionIndex = actionIndex;
+
+    const label = getActionLabel(action);
+    item.textContent = `${action.priority || actionIndex}: ${label}`;
+
+    // Make draggable
+    item.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", JSON.stringify({
+        unitId, stepIndex, actionIndex
+      }));
+      item.style.opacity = "0.5";
+    });
+
+    item.addEventListener("dragend", () => {
+      item.style.opacity = "1";
+    });
+
+    // Delete button
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "×";
+    deleteBtn.style.cssText = "float:right; background:#cc0000; color:#fff; border:none; border-radius:2px; cursor:pointer; padding:2px 6px; font-size:12px;";
+    deleteBtn.onclick = (e) => {
+      e.stopPropagation();
+      state.steps[unitId][stepIndex].actions.splice(actionIndex, 1);
+      const container = document.getElementById("actions-modal-steps-container");
+      if (container) renderStepsModal(unitId, container);
+    };
+    item.appendChild(deleteBtn);
+
+    return item;
+  }
+
+  function makeDroppable(container, unitId, stepIndex) {
+    container.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      container.style.background = "rgba(255,255,255,0.1)";
+    });
+
+    container.addEventListener("dragleave", () => {
+      container.style.background = "";
+    });
+
+    container.addEventListener("drop", (e) => {
+      e.preventDefault();
+      container.style.background = "";
+      
+      const data = JSON.parse(e.dataTransfer.getData("text/plain"));
+      if (data.unitId === unitId && data.stepIndex === stepIndex) {
+        // Reorder within same step
+        const step = state.steps[unitId][stepIndex];
+        const action = step.actions[data.actionIndex];
+        step.actions.splice(data.actionIndex, 1);
+        
+        // Find drop position
+        const afterEl = Array.from(container.children).find(child => {
+          const rect = child.getBoundingClientRect();
+          return e.clientY < rect.top + rect.height / 2;
+        });
+        
+        if (afterEl) {
+          const newIndex = Array.from(container.children).indexOf(afterEl);
+          step.actions.splice(newIndex, 0, action);
+        } else {
+          step.actions.push(action);
+        }
+        
+        // Update priorities
+        step.actions.forEach((a, i) => {
+          a.priority = i;
+        });
+        
+        const stepsContainer = document.getElementById("actions-modal-steps-container");
+        if (stepsContainer) renderStepsModal(unitId, stepsContainer);
+      }
+    });
+  }
+
+  function addStep(unitId, container) {
+    if (!state.steps[unitId]) state.steps[unitId] = [];
+    
+    const newStep = {
+      id: `step-${state.nextStepId++}`,
+      trigger: "on_creation",
+      actions: []
+    };
+    
+    state.steps[unitId].push(newStep);
+    renderStepsModal(unitId, container);
+  }
+
+  function renderActionPalette(actions, container, unitId) {
+    container.innerHTML = "";
+    
+    if (!actions || actions.length === 0) {
+      container.innerHTML = "<div style='color:#aaa; font-size:12px;'>No actions available</div>";
+      return;
+    }
+    
+    actions.forEach(actionDef => {
+      const btn = document.createElement("button");
+      btn.textContent = actionDef.label;
+      btn.style.cssText = "padding:6px 10px; background:#444; color:#fff; border:1px solid #666; border-radius:3px; cursor:pointer; font-size:11px;";
+      btn.onclick = () => {
+        // Convert API response format to internal format
+        const internalAction = {
+          kind: actionDef.kind,
+          params: actionDef.params || {},
+          label: actionDef.label
+        };
+        addActionToStep(unitId, internalAction);
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function addActionToStep(unitId, actionDef) {
+    if (!state.steps[unitId] || state.steps[unitId].length === 0) {
+      // Create first step if none exists
+      addStep(unitId, document.getElementById("actions-modal-steps-container"));
+    }
+    
+    const lastStep = state.steps[unitId][state.steps[unitId].length - 1];
+    const priority = lastStep.actions.length;
+    
+    const action = {
+      id: `${unitId}-action-${state.nextActionId++}`,
+      action_type: actionDef.kind,
+      priority: priority,
+      params: { ...actionDef.params }
+    };
+    
+    if (actionDef.kind === "gather") {
+      action.target = defaultResourceTarget(actionDef.params.resource);
+    }
+    
+    if (actionDef.kind === "build" && actionDef.params.building_type) {
+      // For build actions, we might want to specify target
+      // For now, generate a target ID
+      const buildingType = actionDef.params.building_type;
+      const count = Object.keys(state.units).filter(id => 
+        state.units[id].type === buildingType
+      ).length;
+      action.target = `${buildingType}-${count + 1}`;
+      action.params.target = action.target;
+    }
+    
+    lastStep.actions.push(action);
+    
+    const container = document.getElementById("actions-modal-steps-container");
+    if (container) renderStepsModal(unitId, container);
+  }
+
+  function getAllActionTriggers(unitId) {
+    const triggers = [
+      { value: "on_creation", label: "On Creation" }
+    ];
+    
+    // Get all actions from simulation result to create trigger list
+    // This allows steps to be triggered by actions from any unit in previous simulation
+    if (state.simResult && state.simResult.units) {
+      Object.entries(state.simResult.units).forEach(([unitId, unit]) => {
+        if (unit.timeline) {
+          unit.timeline.forEach(action => {
+            // Skip blank, idle, and walk actions
+            if (action.kind === "blank" || action.kind === "idle" || action.kind === "walk") {
+              return;
+            }
+            
+            // Use action_id if available, otherwise generate one
+            const actionId = action.action_id || `${unitId}-${action.kind}-${action.start}`;
+            const label = `${unitId}: ${getActionLabelFromResult(action)}`;
+            
+            // Only add if not already in triggers (avoid duplicates)
+            if (!triggers.find(t => t.value === actionId)) {
+              triggers.push({
+                value: actionId,
+                label: label
+              });
+            }
+          });
+        }
+      });
+    }
+    
+    // Also get actions from current steps (for actions that haven't been simulated yet)
+    Object.keys(state.steps).forEach(id => {
+      state.steps[id].forEach(step => {
+        step.actions.forEach(action => {
+          if (action.id) {
+            const label = `${id}: ${getActionLabel(action)}`;
+            if (!triggers.find(t => t.value === action.id)) {
+              triggers.push({
+                value: action.id,
+                label: label
+              });
+            }
+          }
+        });
+      });
+    });
+    
+    return triggers;
+  }
+
+  function getActionLabel(action) {
+    if (action.action_type === "gather") {
+      return `Gather ${action.params.resource || "resource"}`;
+    } else if (action.action_type === "build") {
+      return `Build ${action.params.building_type || "building"}`;
+    } else if (action.action_type === "produce") {
+      return `Produce ${action.params.unit_type || "unit"}`;
+    } else if (action.action_type === "research") {
+      return `Research ${action.params.tech || "tech"}`;
+    }
+    return action.action_type || "Unknown";
+  }
+
+  function getTriggerLabel(triggerValue, unitId) {
+    if (triggerValue === "on_creation") {
+      return "On Creation";
+    }
+    // Find the action with this ID
+    const triggers = getAllActionTriggers(unitId);
+    const found = triggers.find(t => t.value === triggerValue);
+    return found ? found.label : triggerValue;
+  }
+
+  function filterTriggerOptions(searchText, dropdown) {
+    const options = dropdown.querySelectorAll("div[data-value]");
+    const searchLower = searchText.toLowerCase();
+    options.forEach(opt => {
+      const label = opt.textContent.toLowerCase();
+      if (label.includes(searchLower)) {
+        opt.style.display = "block";
+      } else {
+        opt.style.display = "none";
+      }
+    });
+  }
+
+  function saveStepsForUnit(unitId) {
+    // Steps are already saved in state.steps[unitId]
+    // This function can be used for validation or cleanup if needed
   }
 
   function hideActionsModal() {
@@ -341,28 +862,57 @@
       });
     }
     
-    // Merge in any new units created during simulation
-    if (state.simResult && state.simResult.units) {
-      Object.keys(state.simResult.units).forEach((unitId) => {
-        if (!basePayload.units[unitId]) {
-          // New unit created during simulation - add to payload
-          basePayload.units[unitId] = {
-            type: state.simResult.units[unitId].type,
-          };
+    // Don't merge in units created during simulation - only use original
+    // starting units. Newly created units should only exist in the
+    // simulation result for display purposes, not as starting units for
+    // the next simulation run.
+    
+    // Convert steps to actions format for payload
+    basePayload.actions = {};
+    Object.keys(state.steps).forEach((unitId) => {
+      if (state.steps[unitId] && state.steps[unitId].length > 0) {
+        // Convert steps to the format expected by backend
+        basePayload.actions[unitId] = state.steps[unitId].map(step => ({
+          id: step.id,
+          trigger: step.trigger,
+          actions: step.actions.map(action => ({
+            id: action.id,
+            action_type: action.action_type,
+            priority: action.priority,
+            params: action.params,
+            target: action.target
+          }))
+        }));
+      }
+    });
+    
+    // Fallback to old actions format if no steps (backward compatibility)
+    if (Object.keys(basePayload.actions).length === 0) {
+      Object.keys(state.actions).forEach((unitId) => {
+        if (state.actions[unitId] && state.actions[unitId].length > 0) {
+          basePayload.actions[unitId] = state.actions[unitId];
         }
       });
     }
     
-    // Update actions from state.actions (which may have new actions added)
-    basePayload.actions = {};
-    Object.keys(state.actions).forEach((unitId) => {
-      if (state.actions[unitId] && state.actions[unitId].length > 0) {
-        basePayload.actions[unitId] = state.actions[unitId];
-      }
-    });
-    
     // Always use current max_time from the input field
     basePayload.max_time = state.maxTime;
+    
+    // Preserve blank actions from previous simulation timeline
+    // Blank actions are simulation artifacts that should be preserved
+    if (state.simResult && state.simResult.units) {
+      basePayload.previous_timelines = {};
+      Object.keys(state.simResult.units).forEach((unitId) => {
+        const unit = state.simResult.units[unitId];
+        if (unit.timeline && unit.timeline.length > 0) {
+          // Extract blank actions from timeline
+          const blankActions = unit.timeline.filter(a => a.kind === "blank");
+          if (blankActions.length > 0) {
+            basePayload.previous_timelines[unitId] = blankActions;
+          }
+        }
+      });
+    }
     
     return basePayload;
   }
@@ -397,19 +947,29 @@
           if (!state.units[unitId]) {
             // New unit created during simulation
             state.units[unitId] = { type: data.units[unitId].type };
-            // Initialize actions array - will be updated from payload below
+            // Initialize actions and steps arrays
             if (!state.actions[unitId]) {
               state.actions[unitId] = [];
+            }
+            if (!state.steps[unitId]) {
+              state.steps[unitId] = [];
             }
           }
         });
       }
       
-      // Update state.actions from the returned payload
-      // This is the source of truth - actions without start/end times
+      // Update state.steps from the returned payload
+      // Check if payload has steps format or old actions format
       if (data.payload && data.payload.actions) {
         Object.keys(data.payload.actions).forEach((unitId) => {
-          state.actions[unitId] = data.payload.actions[unitId] || [];
+          const actionsData = data.payload.actions[unitId];
+          // Check if it's steps format (array with trigger property)
+          if (Array.isArray(actionsData) && actionsData.length > 0 && actionsData[0].trigger !== undefined) {
+            state.steps[unitId] = actionsData;
+          } else {
+            // Old format - convert to steps or keep as actions
+            state.actions[unitId] = actionsData || [];
+          }
         });
       }
       
@@ -490,10 +1050,26 @@
     container.innerHTML = "";
 
     const unitsOrdered = Object.keys(state.units).sort((a, b) => {
+      // TC always first
       if (a === "tc-1") return -1;
       if (b === "tc-1") return 1;
+      // Scout always second
       if (a === "scout-1") return -1;
       if (b === "scout-1") return 1;
+      
+      // For villagers (vil-X), sort numerically by the number
+      const aMatch = a.match(/^vil-(\d+)$/);
+      const bMatch = b.match(/^vil-(\d+)$/);
+      if (aMatch && bMatch) {
+        const aNum = parseInt(aMatch[1], 10);
+        const bNum = parseInt(bMatch[1], 10);
+        return aNum - bNum;
+      }
+      // If only one is a villager, villagers come after TC/scout but before others
+      if (aMatch) return -1;
+      if (bMatch) return 1;
+      
+      // For other units, use alphabetical
       return a.localeCompare(b);
     });
 

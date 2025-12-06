@@ -6,9 +6,70 @@ from aoe2_tools.services.sim.state import (
     apply_starting_overrides,
     GameState,
 )
-from aoe2_tools.services.sim.actions import parse_actions
+from aoe2_tools.services.sim.actions import (
+    parse_actions,
+    parse_steps,
+    select_action_from_step,
+    Action,
+)
 from aoe2_tools.services.sim.units import Villager, Scout, Building
 from aoe2_tools.services.sim.engine import simulate
+from aoe2_tools.services.sim.constants import (
+    BUILDINGS, UNITS, TECHS, LURE
+)
+
+
+def _execute_action_from_step(
+    unit, action_data, step, state, current_time
+):
+    """Execute an action from a step and add it to the unit."""
+    kind = action_data["kind"]
+    action_id = action_data["id"]
+    params = action_data["params"]
+    target = action_data.get("target")
+
+    # Calculate duration
+    end = None
+    if kind == "build":
+        building_type = params.get("building_type")
+        if building_type and building_type in BUILDINGS:
+            duration = BUILDINGS[building_type]["work"]
+            end = current_time + duration
+    elif kind == "produce":
+        unit_type = params.get("unit_type")
+        if unit_type and unit_type in UNITS:
+            duration = UNITS[unit_type]["time"]
+            end = current_time + duration
+    elif kind == "research":
+        tech = params.get("tech")
+        if tech and tech in TECHS:
+            duration = TECHS[tech]["time"]
+            end = current_time + duration
+    elif kind == "lure_deer":
+        end = current_time + LURE["Deer"]["work"]
+    elif kind == "lure_boar":
+        end = current_time + LURE["Boar"]["work"]
+    # gather, idle, walk, scout actions are infinite (end=None)
+
+    # Create Action object
+    # Make sure to copy params (which may have _cost_paid) to data
+    action_data_dict = dict(params) if params else {}
+    action = Action(
+        kind=kind,
+        start=current_time,
+        end=end,
+        target=target,
+        data=action_data_dict,
+        action_id=action_id,
+        step_id=step.get("id"),
+    )
+
+    # Track action ID
+    if action_id:
+        state.action_ids[action_id] = unit.id
+
+    # Add to unit
+    unit.add_action(action)
 
 
 def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
@@ -21,6 +82,9 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
     state = create_default_state(map_data)
     state = apply_starting_overrides(state, starting_state)
 
+    # Check if payload includes previous timeline (for preserving blank actions)
+    previous_timelines = payload.get("previous_timelines", {})
+    
     for uid, udata in raw_units.items():
         utype = udata.get("type")
         if utype == "villager":
@@ -32,15 +96,46 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
         else:
             u = Building(id=uid, building_type=utype)
         state.add_unit(u)
+        
+        # Restore blank actions from previous timeline if available
+        # Blank actions are simulation artifacts that should be preserved
+        if uid in previous_timelines:
+            timeline = previous_timelines[uid]
+            for action_data in timeline:
+                if action_data.get("kind") == "blank":
+                    # Restore blank action from previous simulation
+                    blank_action = Action(
+                        kind="blank",
+                        start=action_data.get("start", 0),
+                        end=action_data.get("end"),
+                        target=action_data.get("target"),
+                        data=action_data.get("data", {}),
+                    )
+                    u.add_action(blank_action)
+                    break  # Only restore first blank action
 
     for uid, actions_raw in raw_actions.items():
         if uid not in state.units:
-            # Unit has actions but doesn't exist - likely created in previous simulation
-            # For villagers, don't create them here - they'll be created when produced
-            # Store actions to be applied when the unit is created
-            if uid.startswith("vil-"):
-                # Store pending actions for villagers - they'll be applied when created
-                state.pending_actions[uid] = actions_raw
+            # Unit has actions but doesn't exist - likely created during simulation
+            # Store actions/steps to be applied when the unit is created
+            # This allows assigning actions to units that will be produced (e.g., vil-4)
+            if uid.startswith("vil-") or uid.startswith("scout-"):
+                # Store pending actions/steps for units that will be created
+                # Check if it's steps format or old flat format
+                if isinstance(actions_raw, list) and len(actions_raw) > 0:
+                    if isinstance(actions_raw[0], dict) and "trigger" in actions_raw[0]:
+                        # New steps format - parse and store as steps
+                        steps = parse_steps(actions_raw, uid, state)
+                        # Store in a way that complete_work can retrieve them
+                        # We'll use pending_actions to store the raw data, and
+                        # also store parsed steps in unit_steps for later retrieval
+                        state.pending_actions[uid] = actions_raw  # Store raw for reference
+                        state.unit_steps[uid] = steps  # Store parsed steps
+                    else:
+                        # Old flat format
+                        state.pending_actions[uid] = actions_raw
+                else:
+                    state.pending_actions[uid] = actions_raw
                 continue
             elif uid.startswith("scout-"):
                 u = Scout(id=uid)
@@ -56,13 +151,37 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
                     # Unknown unit type, skip
                     continue
             state.add_unit(u)
-        
+
         if uid in state.units:
             unit = state.units[uid]
-            # Parse actions - backend will calculate start/end times if not provided
-            actions = parse_actions(actions_raw, current_time=0)
-            for a in actions:
-                unit.add_action(a)
+            # Check if actions are in new steps format or old flat format
+            if isinstance(actions_raw, list) and len(actions_raw) > 0:
+                # Check if it's steps format (has "trigger" key) or flat format
+                if isinstance(actions_raw[0], dict) and "trigger" in actions_raw[0]:
+                    # New steps format
+                    steps = parse_steps(actions_raw, uid, state)
+                    state.unit_steps[uid] = steps
+                else:
+                    # Old flat format - backward compatibility
+                    actions = parse_actions(actions_raw, current_time=0)
+                    for a in actions:
+                        unit.add_action(a)
+
+    # Process "on_creation" triggers for all units, tracking pending costs
+    # This ensures resource checks account for all simultaneous builds
+    pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+    for uid in state.units.keys():
+        if uid not in state.unit_steps:
+            continue
+        unit = state.units[uid]
+        steps = state.unit_steps[uid]
+        for step in steps:
+            if step["trigger"] == "on_creation":
+                selected_action = select_action_from_step(step, state, pending_costs)
+                if selected_action:
+                    _execute_action_from_step(
+                        unit, selected_action, step, state, 0
+                    )
 
     return simulate(state, max_time=max_time)
 
@@ -72,15 +191,24 @@ def serialize_simulation_result(state: GameState) -> Dict[str, Any]:
     for uid, u in state.units.items():
         timeline = []
         for a in u.actions:
-            timeline.append(
-                {
-                    "kind": a.kind,
-                    "start": a.start,
-                    "end": a.end,
-                    "target": a.target,
-                    "data": a.data,
-                }
-            )
+            # For build actions, restore original target from data if available
+            target = a.target
+            if a.kind == "build" and a.data:
+                original_target = a.data.get("_target_building_id")
+                if original_target:
+                    target = original_target
+            
+            timeline_item = {
+                "kind": a.kind,
+                "start": a.start,
+                "end": a.end,
+                "target": target,
+                "data": a.data,
+            }
+            # Include action_id if present (for trigger references)
+            if a.action_id:
+                timeline_item["action_id"] = a.action_id
+            timeline.append(timeline_item)
         out_units[uid] = {"type": u.type, "timeline": timeline}
 
     out_resources = {}

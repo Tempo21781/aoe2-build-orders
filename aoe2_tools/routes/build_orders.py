@@ -5,6 +5,7 @@ from flask import Blueprint, render_template, jsonify, request
 from aoe2_tools.services.build_orders import (
     BuildOrderService,
     simulate_build_order,
+    get_available_actions,
 )
 from aoe2_tools.services.data_loader import (
     get_civs, get_available_maps, get_map_data,
@@ -289,3 +290,53 @@ def simulate_build_orders_route():
             "payload": payload,
         })
     return result
+
+
+@build_orders_bp.route("/api/available-actions", methods=["POST"])
+def api_available_actions():
+    """
+    Get available actions for a unit type based on current game state.
+
+    Request JSON:
+    {
+        "unit_type": "villager" | "scout" | "tc" | "Barracks" | ...,
+        "units": [
+            {"type": "Barracks"},
+            {"type": "Mill"},
+            ...
+        ],
+        "techs": ["Feudal", "Loom", ...]
+    }
+
+    Response JSON:
+    {
+        "actions": [
+            {
+                "kind": "gather",
+                "params": {"resource": "sheep"},
+                "label": "Gather Sheep"
+            },
+            {
+                "kind": "build",
+                "params": {"building_type": "House"},
+                "label": "Build House",
+                "cost": {"wood": 30},
+                "duration": 25
+            },
+            ...
+        ]
+    }
+    """
+    data = request.get_json(force=True) or {}
+    unit_type = data.get("unit_type")
+    units = data.get("units", [])
+    techs = data.get("techs", [])
+
+    if not unit_type:
+        return jsonify({"error": "unit_type is required"}), 400
+
+    try:
+        actions = get_available_actions(unit_type, units, techs)
+        return jsonify({"actions": actions})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

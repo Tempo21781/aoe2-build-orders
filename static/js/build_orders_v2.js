@@ -22,6 +22,7 @@
     originalUnitIds: new Set(), // Track which units are original (not created during simulation)
     nextActionId: 1, // Counter for generating unique action IDs
     nextStepId: 1, // Counter for generating unique step IDs
+    mapData: null, // Current map data loaded from server
   };
 
   let resourceChart = null;
@@ -55,6 +56,32 @@
       updateMax();
     }
 
+    // Load map data
+    const mapSelect = document.getElementById("map-select");
+    if (mapSelect) {
+      const loadMap = async () => {
+        const mapName = mapSelect.value;
+        try {
+          const response = await fetch(`/build-orders/api/map/${mapName}`);
+          if (response.ok) {
+            state.mapData = await response.json();
+            console.log("Loaded map data:", state.mapData);
+            // Re-run simulation with new map data
+            runSimulation();
+          } else {
+            console.error("Failed to load map data:", response.status);
+            state.mapData = null;
+          }
+        } catch (err) {
+          console.error("Error loading map data:", err);
+          state.mapData = null;
+        }
+      };
+      mapSelect.addEventListener("change", loadMap);
+      // Load initial map
+      loadMap();
+    }
+
     initDefaultUnits();
     attachRowAndButtonHandlers();
     
@@ -69,7 +96,7 @@
       }, 250);
     });
     
-    runSimulation(); // initial sim with no actions
+    // Don't run simulation here - wait for map to load
   }
 
   function initDefaultUnits() {
@@ -623,6 +650,31 @@
       action.params.target = action.target;
     }
     
+    if (actionDef.kind === "lure_boar") {
+      // For lure_boar actions, count existing lure_boar actions across all units
+      // to determine the next boar target (boar-1, boar-2, etc.)
+      let boarCount = 0;
+      for (const unitId in state.steps) {
+        for (const step of state.steps[unitId]) {
+          for (const act of step.actions || []) {
+            if (act.action_type === "lure_boar") {
+              boarCount++;
+            }
+          }
+        }
+      }
+      // Also check in the current step being added to
+      if (lastStep.actions) {
+        for (const act of lastStep.actions) {
+          if (act.action_type === "lure_boar") {
+            boarCount++;
+          }
+        }
+      }
+      // Increment to get the next boar number (boarCount + 1)
+      action.target = `boar-${boarCount + 1}`;
+    }
+    
     lastStep.actions.push(action);
     
     const container = document.getElementById("actions-modal-steps-container");
@@ -832,12 +884,34 @@
   }
 
   function buildPayload() {
+    console.log("=== buildPayload() called ===");
+    console.log("state.simResult exists:", !!state.simResult);
+    console.log("state.simResult.payload exists:", !!(state.simResult && state.simResult.payload));
+    console.log("state.originalUnitIds:", Array.from(state.originalUnitIds));
+    console.log("state.units keys:", Object.keys(state.units));
+    console.log("state.steps keys:", Object.keys(state.steps));
+    
     // Use the returned payload as the base if available
     // Otherwise use the initial state
     let basePayload = null;
     if (state.simResult && state.simResult.payload) {
+      console.log("Using previous payload as base");
       basePayload = JSON.parse(JSON.stringify(state.simResult.payload));
+      console.log("Previous payload units:", Object.keys(basePayload.units || {}));
+      
+      // IMPORTANT: Only include original starting units, not units created during simulation
+      // This prevents buildings from previous simulations from being included in the payload,
+      // which would cause _building_already_exists to be set incorrectly
+      basePayload.units = {};
+      state.originalUnitIds.forEach((unitId) => {
+        if (state.units[unitId]) {
+          basePayload.units[unitId] = state.units[unitId];
+          console.log(`  Added original unit to payload: ${unitId}`, state.units[unitId]);
+        }
+      });
+      console.log("After filtering, basePayload.units:", Object.keys(basePayload.units));
     } else {
+      console.log("First simulation - building initial payload");
       // First simulation - build initial payload
       basePayload = {
         starting_state: {
@@ -849,7 +923,7 @@
           scout: state.startingState.scout,
           tc: state.startingState.tc,
         },
-        map_data: {},
+        map_data: state.mapData || {},
         units: {},
         actions: {},
         max_time: state.maxTime,
@@ -858,8 +932,10 @@
       state.originalUnitIds.forEach((unitId) => {
         if (state.units[unitId]) {
           basePayload.units[unitId] = state.units[unitId];
+          console.log(`  Added initial unit: ${unitId}`, state.units[unitId]);
         }
       });
+      console.log("Initial payload units:", Object.keys(basePayload.units));
     }
     
     // Don't merge in units created during simulation - only use original
@@ -868,23 +944,36 @@
     // the next simulation run.
     
     // Convert steps to actions format for payload
+    console.log("Converting steps to actions format");
     basePayload.actions = {};
     Object.keys(state.steps).forEach((unitId) => {
       if (state.steps[unitId] && state.steps[unitId].length > 0) {
+        console.log(`  Processing steps for ${unitId}:`, state.steps[unitId]);
         // Convert steps to the format expected by backend
-        basePayload.actions[unitId] = state.steps[unitId].map(step => ({
-          id: step.id,
-          trigger: step.trigger,
-          actions: step.actions.map(action => ({
-            id: action.id,
-            action_type: action.action_type,
-            priority: action.priority,
-            params: action.params,
-            target: action.target
-          }))
-        }));
+        basePayload.actions[unitId] = state.steps[unitId].map(step => {
+          const convertedStep = {
+            id: step.id,
+            trigger: step.trigger,
+            actions: step.actions.map(action => {
+              const convertedAction = {
+                id: action.id,
+                action_type: action.action_type,
+                priority: action.priority,
+                params: action.params,
+                target: action.target
+              };
+              if (action.action_type === "build") {
+                console.log(`    Build action: target=${action.target}, params=`, action.params);
+              }
+              return convertedAction;
+            })
+          };
+          return convertedStep;
+        });
+        console.log(`  Converted actions for ${unitId}:`, basePayload.actions[unitId]);
       }
     });
+    console.log("Final basePayload.actions keys:", Object.keys(basePayload.actions));
     
     // Fallback to old actions format if no steps (backward compatibility)
     if (Object.keys(basePayload.actions).length === 0) {
@@ -898,9 +987,13 @@
     // Always use current max_time from the input field
     basePayload.max_time = state.maxTime;
     
+    // Always use current map_data
+    basePayload.map_data = state.mapData || {};
+    
     // Preserve blank actions from previous simulation timeline
     // Blank actions are simulation artifacts that should be preserved
     if (state.simResult && state.simResult.units) {
+      console.log("Extracting previous timelines for blank actions");
       basePayload.previous_timelines = {};
       Object.keys(state.simResult.units).forEach((unitId) => {
         const unit = state.simResult.units[unitId];
@@ -909,10 +1002,17 @@
           const blankActions = unit.timeline.filter(a => a.kind === "blank");
           if (blankActions.length > 0) {
             basePayload.previous_timelines[unitId] = blankActions;
+            console.log(`  Added blank actions for ${unitId}:`, blankActions);
           }
         }
       });
     }
+    
+    console.log("=== Final payload ===");
+    console.log("Payload units:", Object.keys(basePayload.units));
+    console.log("Payload actions keys:", Object.keys(basePayload.actions));
+    console.log("Full payload:", JSON.stringify(basePayload, null, 2));
+    console.log("=== End buildPayload() ===");
     
     return basePayload;
   }
@@ -1171,12 +1271,25 @@
       const k = a.kind || a.action_type;
       if (k === "gather") {
         const r = a.data?.resource || a.data?.resource_type;
-        if (r === "Sheep" || r === "sheep") return "gather_sheep";
-        if (r === "Hunt" || r === "hunt" || r === "Deer") return "gather_hunt";
+        // Check target node type as fallback for hunt/boar
+        const target = a.target || "";
+        if (r === "Sheep" || r === "sheep" || target.startsWith("sheep-")) {
+          return "gather_sheep";
+        }
+        if (r === "Hunt" || r === "hunt" || r === "Deer" || 
+            target.startsWith("boar-") || target.startsWith("hunt-")) {
+          return "gather_hunt";
+        }
         if (r === "Berries" || r === "berries") return "gather_berries";
-        if (r === "Wood" || r === "wood") return "gather_wood";
-        if (r === "Gold" || r === "gold") return "gather_gold";
-        if (r === "Stone" || r === "stone") return "gather_stone";
+        if (r === "Wood" || r === "wood" || target.startsWith("wood-")) {
+          return "gather_wood";
+        }
+        if (r === "Gold" || r === "gold" || target.startsWith("gold-")) {
+          return "gather_gold";
+        }
+        if (r === "Stone" || r === "stone" || target.startsWith("stone-")) {
+          return "gather_stone";
+        }
         return "gather";
       }
       if (k === "build") return "build";

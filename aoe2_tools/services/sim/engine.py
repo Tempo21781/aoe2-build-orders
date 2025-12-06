@@ -9,10 +9,8 @@ from aoe2_tools.services.sim.resource_nodes import (
 )
 from aoe2_tools.services.sim.constants import (
     TICK_SECONDS,
-    FOOD_AMOUNTS,
+    RESOURCE_AMOUNTS,
     LURE,
-    MAX_DEER_FROM_LURE,
-    MAX_BOAR_FROM_LURE,
     BUILDINGS,
     UNITS,
     TECHS,
@@ -47,9 +45,19 @@ def assign_units_to_nodes(state: GameState):
         action = unit.current_action(state.time)
         if not action or not action.target:
             continue
+        # Only assign workers for actions that actually gather/work on nodes
+        # Skip lure_boar, lure_deer, scout, idle, walk, etc.
+        if action.kind not in ("gather", "build", "produce", "research"):
+            continue
         node = state.resources.get(action.target)
         if not node:
             continue
+        # Safety check: don't assign workers to undiscovered
+        # sheep/hunt/boar nodes
+        if (action.kind == "gather" and
+                node.type in ("sheep", "hunt", "boar")):
+            if not node.discovered:
+                continue
         node.add_worker(unit.id)
 
 
@@ -67,7 +75,12 @@ def apply_gather_and_decay(state: GameState):
         if node.remaining <= 0:
             continue
 
-        decay = node.decay_per_second * TICK_SECONDS
+        # Only apply decay to discovered nodes (hunt and boar decay only
+        # when discovered)
+        if node.discovered:
+            decay = node.decay_per_second * TICK_SECONDS
+        else:
+            decay = 0.0
         gather = node.total_work_rate() * TICK_SECONDS
 
         # Work nodes (produce/research) don't produce resources, just decrement
@@ -92,7 +105,8 @@ def apply_gather_and_decay(state: GameState):
             continue
 
         if node.type == "sheep":
-            if node.remaining % FOOD_AMOUNTS["Sheep"] != 0:
+            sheep_amount = RESOURCE_AMOUNTS["Sheep"]["food"]
+            if node.remaining % sheep_amount != 0:
                 node.remaining -= (decay + gather)
             else:
                 node.remaining -= gather
@@ -285,28 +299,45 @@ def complete_work(state: GameState, node: ResourceNode):
         del state.resources[node.id]
 
 
-def handle_depleted_sheep(state: GameState, node: ResourceNode):
-    """When a sheep node is depleted, transition villagers to next sheep."""
-    if node.type != "sheep" or node.remaining > 0:
+def handle_depleted_resource(state: GameState, node: ResourceNode):
+    """When a resource node is depleted, transition villagers to next node.
+
+    Works for all gatherable resources: sheep, wood, gold, stone, berries, etc.
+    """
+    # Only handle gatherable resources (not work nodes or building_work)
+    if node.type in ("work", "building_work") or node.remaining > 0:
         return
 
     # Find villagers currently gathering from this node
-    # Check their current actions since workers are cleared each tick
+    # Check all actions, not just current_action, because the action might
+    # have already been processed but the node is still being checked
     villagers_to_transition = []
     for unit in state.units.values():
         if unit.type != "villager":
             continue
+        # Check current action first
         action = unit.current_action(state.time)
         if action and action.kind == "gather" and action.target == node.id:
             villagers_to_transition.append(unit)
+        else:
+            # Also check all actions in case current_action doesn't catch it
+            # (e.g., if action just ended or node was deleted)
+            for a in unit.actions:
+                if (a.kind == "gather" and a.target == node.id and
+                        a.start <= state.time and
+                        (a.end is None or a.end > state.time)):
+                    if unit not in villagers_to_transition:
+                        villagers_to_transition.append(unit)
+                    break
 
     if not villagers_to_transition:
         return
 
-    # Find next available sheep node
-    sheep_nodes = [
+    # Find next available node of the same type
+    next_nodes = [
         n for n in state.resources.values()
-        if n.type == "sheep" and n.remaining > 0 and n.id != node.id
+        if (n.type == node.type and n.remaining > 0 and
+            n.id != node.id and n.discovered)
     ]
 
     from aoe2_tools.services.sim.actions import Action
@@ -356,15 +387,38 @@ def handle_depleted_sheep(state: GameState, node: ResourceNode):
                 if selected_action:
                     # Execute the next action
                     _execute_action_from_step(
-                        unit, selected_action, step, state, state.time + 1
+                        unit, selected_action, step, state, state.time
                     )
                     continue  # Skip old behavior
+                else:
+                    # No action available from step - villager should go idle
+                    # Add an idle action so the step system can re-check
+                    # in the next tick
+                    idle_action = Action(
+                        kind="idle",
+                        start=state.time,
+                        end=None,  # Infinite idle - step system will re-check
+                        target=None,
+                        data={},
+                        action_id=f"{unit.id}-idle-{state.next_action_id}",
+                        step_id=step["id"],
+                    )
+                    state.next_action_id += 1
+                    unit.add_action(idle_action)
+                    continue
 
-        # Old behavior: transition to next sheep (backward compatibility)
-        if sheep_nodes:
-            # Sort by ID to get consistent ordering (sheep-1, sheep-2, etc.)
-            sheep_nodes.sort(key=lambda n: n.id)
-            next_sheep = sheep_nodes[0]
+        # Old behavior: transition to next node of same type
+        # (backward compatibility - only if not using step system)
+        if next_nodes:
+            # Sort by ID to get consistent ordering
+            next_nodes.sort(key=lambda n: n.id)
+            next_node = next_nodes[0]
+
+            # Determine resource type for gather action
+            resource_type = node.type
+            if resource_type == "hunt":
+                # Use "deer" for hunt nodes in gather actions
+                resource_type = "deer"
 
             # Add idle action for 1 second, then gather
             idle_action = Action(
@@ -376,17 +430,17 @@ def handle_depleted_sheep(state: GameState, node: ResourceNode):
             )
             unit.add_action(idle_action)
 
-            # Add new gather action for next sheep
+            # Add new gather action for next node
             gather_action = Action(
                 kind="gather",
                 start=state.time + 1,
                 end=None,
-                target=next_sheep.id,
-                data={"resource": "sheep"},
+                target=next_node.id,
+                data={"resource": resource_type},
             )
             unit.add_action(gather_action)
         else:
-            # No more sheep available - idle indefinitely
+            # No more nodes of this type available - idle indefinitely
             idle_action = Action(
                 kind="idle",
                 start=state.time,
@@ -432,9 +486,11 @@ def complete_zero_remaining_nodes(state: GameState):
             print(f"complete_zero_remaining_nodes: completing work node "
                   f"{nid} at time {state.time}")
             complete_work(state, node)
-        elif node.type == "sheep":
-            # Handle sheep depletion before deleting
-            handle_depleted_sheep(state, node)
+        elif node.type in ("sheep", "wood", "gold", "stone", "berries",
+                           "hunt", "boar"):
+            # Handle resource depletion before deleting
+            # This transitions villagers to next node or makes them idle
+            handle_depleted_resource(state, node)
             if nid in state.resources:
                 del state.resources[nid]
         else:
@@ -455,13 +511,23 @@ def _apply_lure_deer(state: GameState, unit, action):
         return
 
     node = deer_nodes[0]
-    max_food = MAX_DEER_FROM_LURE * FOOD_AMOUNTS["Deer"]
-    node.remaining = min(node.remaining + FOOD_AMOUNTS["Deer"], max_food)
+    deer_amount = RESOURCE_AMOUNTS["Deer"]["food"]
+    # Allow up to state.deer_count deer to be lured (from map data)
+    if state.deer_count > 0:
+        max_food = state.deer_count * deer_amount
+    else:
+        max_food = 4 * deer_amount
+    node.remaining = min(node.remaining + deer_amount, max_food)
     node.discovered = True
     action.data["_lure_done"] = True
 
 
 def _apply_lure_boar(state: GameState, unit, action):
+    """Apply lure boar action to a specific boar node.
+
+    The action should have a target specifying which boar node to lure.
+    When complete, the villager will go idle (handled by step system).
+    """
     if action.data.get("_lure_done"):
         return
 
@@ -469,15 +535,163 @@ def _apply_lure_boar(state: GameState, unit, action):
     if state.time < action.start + dur:
         return
 
-    boar_nodes = [n for n in state.resources.values() if n.type == "boar"]
-    if not boar_nodes:
+    # Use the target boar node from the action
+    target_boar_id = action.target
+    if not target_boar_id:
+        # No target specified - can't lure
         return
 
-    node = boar_nodes[0]
-    max_food = MAX_BOAR_FROM_LURE * FOOD_AMOUNTS["Boar"]
-    node.remaining = min(node.remaining + FOOD_AMOUNTS["Boar"], max_food)
+    if target_boar_id not in state.resources:
+        # Target boar node doesn't exist
+        return
+
+    node = state.resources[target_boar_id]
+    if node.type != "boar":
+        # Target is not a boar node
+        return
+
+    boar_amount = RESOURCE_AMOUNTS["Boar"]["food"]
+    # Allow up to state.boar_count boar to be lured (from map data)
+    if state.boar_count > 0:
+        max_food = state.boar_count * boar_amount
+    else:
+        max_food = 2 * boar_amount
+    node.remaining = min(node.remaining + boar_amount, max_food)
     node.discovered = True
     action.data["_lure_done"] = True
+
+
+def _apply_scout(state: GameState, unit, action):
+    """Apply scout action to discover sheep nodes over time.
+
+    Discovery schedule:
+    - At 10 seconds: 4 sheep discovered
+    - At 100 seconds (10 + 90): 2 more sheep (total 6)
+    - At 190 seconds (10 + 180): 2 more sheep (total 8)
+
+    Inserts "discovered_sheep" actions into the timeline when discoveries
+    occur.
+    """
+    if unit.type != "scout":
+        return
+
+    # Initialize discovered count tracking in action data
+    if "_sheep_discovered_count" not in action.data:
+        action.data["_sheep_discovered_count"] = 0
+
+    # Track the original scouting start time (first scout action in sequence)
+    # This allows discovery times to be calculated from the start of scouting,
+    # not from when the current scout action started
+    if "_original_scout_start" not in action.data:
+        action.data["_original_scout_start"] = action.start
+
+    original_start = action.data["_original_scout_start"]
+
+    # Calculate how long the scout has been scouting from the original start
+    scouting_duration = state.time - original_start
+
+    # Get all sheep nodes (both discovered and undiscovered) for counting
+    all_sheep_nodes = [
+        n for n in state.resources.values()
+        if n.type == "sheep"
+    ]
+    all_sheep_nodes.sort(key=lambda n: n.id)
+    total_sheep = len(all_sheep_nodes)
+
+    # Get only undiscovered sheep nodes for actual discovery
+    sheep_nodes = [
+        n for n in all_sheep_nodes
+        if not n.discovered
+    ]
+
+    # Determine how many sheep should be discovered at this point
+    # This is based on total sheep count, not just undiscovered
+    target_discovered = 0
+    discovery_time = None
+
+    if scouting_duration >= 190:  # 3 minutes 10 seconds
+        target_discovered = total_sheep
+        discovery_time = original_start + 190
+    elif scouting_duration >= 100:  # 1 minute 40 seconds
+        target_discovered = min(6, total_sheep)
+        discovery_time = original_start + 100
+    elif scouting_duration >= 10:  # 10 seconds
+        target_discovered = min(4, total_sheep)
+        discovery_time = original_start + 10
+
+    # Check if we need to discover new sheep
+    # Only trigger discovery at the exact discovery time to avoid duplicates
+    current_discovered = action.data["_sheep_discovered_count"]
+    new_discoveries = target_discovered - current_discovered
+
+    # Only process discovery if we're at the exact discovery time
+    # and haven't already processed this discovery
+    if (new_discoveries > 0 and discovery_time and
+            state.time == discovery_time and
+            action.data.get("_last_discovery_time") != discovery_time):
+        from aoe2_tools.services.sim.actions import Action
+        current_time = discovery_time
+
+        # End the current scout action before discoveries
+        action.end = discovery_time
+
+        # Add discovered_sheep actions for each newly discovered sheep
+        # Each discovery concludes the scout action
+        for i in range(new_discoveries):
+            if i < len(sheep_nodes):
+                sheep_node = sheep_nodes[i]
+                sheep_node.discovered = True
+
+                # Create discovered_sheep action (0 duration)
+                discovered_action = Action(
+                    kind="discovered_sheep",
+                    start=current_time,
+                    end=current_time,  # 0 duration
+                    target=sheep_node.id,
+                    data={"sheep_id": sheep_node.id},
+                    action_id=f"{unit.id}-discovered-{sheep_node.id}",
+                    step_id=action.step_id,
+                )
+                unit.add_action(discovered_action)
+
+        # Start a new scout action after all discoveries
+        # Preserve the original scout start time for proper discovery timing
+        if target_discovered < total_sheep:
+            # More discoveries possible, start a new scout action
+            next_scout_action = Action(
+                kind="scout",
+                start=current_time,
+                end=None,  # Infinite until next discovery
+                target=None,
+                data={
+                    "_sheep_discovered_count": target_discovered,
+                    "_original_scout_start": original_start,
+                },
+                action_id=f"{unit.id}-scout-{state.next_action_id}",
+                step_id=action.step_id,
+            )
+            state.next_action_id += 1
+            unit.add_action(next_scout_action)
+        else:
+            # All sheep discovered, continue scouting indefinitely
+            next_scout_action = Action(
+                kind="scout",
+                start=current_time,
+                end=None,  # Infinite
+                target=None,
+                data={
+                    "_sheep_discovered_count": target_discovered,
+                    "_original_scout_start": original_start,
+                },
+                action_id=f"{unit.id}-scout-{state.next_action_id}",
+                step_id=action.step_id,
+            )
+            state.next_action_id += 1
+            unit.add_action(next_scout_action)
+
+        # Update the count and mark this discovery time as processed
+        action.data["_sheep_discovered_count"] = target_discovered
+        action.data["_last_discovery_time"] = discovery_time
 
 
 def _apply_produce(state: GameState, unit, action):
@@ -592,24 +806,38 @@ def _apply_build(state: GameState, unit, action):
     if original_target:
         action.data["_target_building_id"] = original_target
 
-    # Generate unique work_id using unit ID to avoid conflicts
-    # when multiple units build same building type at same time
-    work_id = f"build-{btype}-{unit.id}-{state.time}"
+    # Generate unique work_id using action start time and action_id
+    # This ensures each build action gets its own work node,
+    # even if multiple units build the same building type
+    # Use action.start instead of state.time to handle actions that
+    # start in the future (e.g., second action in timeline)
+    if action.action_id:
+        work_id = f"build-{btype}-{unit.id}-{action.start}-{action.action_id}"
+    else:
+        work_id = f"build-{btype}-{unit.id}-{action.start}"
     print(f"Creating building work node: {work_id} for {unit.id} "
-          f"building {btype}, target: {original_target}")
+          f"building {btype}, target: {original_target}, "
+          f"action.start={action.start}, state.time={state.time}")
     node = create_build_work_node(work_id, btype)
     node.item = btype
     # Store target building ID in work node for completion
     if original_target:
         node.subtype = original_target  # Reuse subtype field for target ID
         print(f"  Stored target ID in subtype: {original_target}")
+    # Adjust remaining time if work node is created after action started
+    # (e.g., if action started at time 25 but work node created at time 26)
+    if action.start < state.time:
+        elapsed = state.time - action.start
+        node.remaining = max(0, node.remaining - elapsed)
+        print(f"  Building work node created late, adjusting remaining: "
+              f"{node.remaining + elapsed:.2f} -> {node.remaining:.2f}")
     node.add_worker(unit.id)
     state.add_resource_node(node)
     # Set target to work_id for assignment logic
     # Original target is stored in action.data["_target_building_id"]
     action.target = work_id
     action.data["_work_created"] = True
-    print(f"  Building work node created, remaining: {node.remaining}")
+    print(f"  Building work node created, remaining: {node.remaining:.2f}")
 
 
 def perform_special_actions(state: GameState):
@@ -617,6 +845,13 @@ def perform_special_actions(state: GameState):
         action = unit.current_action(state.time)
         if not action:
             continue
+
+        # Debug: check for lure_boar actions that should be processed
+        if action.kind == "lure_boar":
+            print(f"DEBUG: perform_special_actions: unit {unit.id}, "
+                  f"action.kind={action.kind}, state.time={state.time}, "
+                  f"action.start={action.start}, action.end={action.end}, "
+                  f"target={action.target}")
 
         # Check if current build action is still valid
         # If target building already exists, cancel and re-check step
@@ -664,6 +899,8 @@ def perform_special_actions(state: GameState):
             _apply_lure_deer(state, unit, action)
         elif action.kind == "lure_boar":
             _apply_lure_boar(state, unit, action)
+        elif action.kind == "scout":
+            _apply_scout(state, unit, action)
         elif action.kind == "produce":
             _apply_produce(state, unit, action)
         elif action.kind == "research":
@@ -675,6 +912,23 @@ def perform_special_actions(state: GameState):
 def advance_timelines(state: GameState):
     units_with_ended_actions = []
     for unit in state.units.values():
+        # Check for actions that just ended (before getting current_action)
+        # This handles cases where current_action() returns None because
+        # the action has ended
+        ended_action = None
+        if unit.actions:
+            # Look for an action that ended at this exact time
+            # Only process actions that ended at the exact current time,
+            # not all past actions
+            for a in unit.actions:
+                if a.end is not None and state.time == a.end:
+                    # This action ended at the exact current time
+                    if (ended_action is None or
+                            (a.end is not None and
+                             (ended_action.end is None or
+                              a.end > ended_action.end))):
+                        ended_action = a
+
         action = unit.current_action(state.time)
         if action is None:
             # Unit has no current action - check if there are future actions
@@ -693,11 +947,37 @@ def advance_timelines(state: GameState):
                         has_future_actions = True
                         break
 
-            if not has_future_actions:
-                # No future actions and no current action - check steps
+            # If we found an ended action, process it
+            if ended_action:
+                action = ended_action
+            else:
+                if not has_future_actions:
+                    # No future actions and no current action - check steps
+                    _check_active_steps_for_unit(state, unit)
+                continue
+        elif action.kind == "idle" and unit.id in state.unit_steps:
+            # Unit is idle but has steps - continuously re-check steps
+            # This allows actions to become available (e.g., sheep discovered)
+            # Remove the idle action so we can try to find a new action
+            # Only do this if the idle action was added by the step system
+            # (has a step_id) or if it's an infinite idle
+            if action.step_id or action.end is None:
+                # Remove the idle action and re-check steps
+                unit.actions.remove(action)
+                # Reset action index if needed
+                if unit.current_action_index >= len(unit.actions):
+                    unit.current_action_index = max(0, len(unit.actions) - 1)
                 _check_active_steps_for_unit(state, unit)
-            continue
-        if action.end is not None and state.time >= action.end:
+                continue
+        elif (action and action.end is None and
+              unit.id in state.unit_steps):
+            # Unit has an infinite action (gather, scout, etc.) and has steps
+            # Check every tick if a higher priority action has become available
+            # This allows switching from lower priority to higher priority
+            _check_priority_switch(state, unit, action)
+        # Only process actions that ended at the exact current time
+        # This prevents processing the same action multiple times
+        if action.end is not None and state.time == action.end:
             print(f"Action ending check: {action.kind} for {unit.id} at "
                   f"{state.time}, action.end={action.end}, "
                   f"target={action.target}")
@@ -733,6 +1013,16 @@ def advance_timelines(state: GameState):
                     print(f"  Work node found but wrong type: "
                           f"{work_node.type if work_node else 'None'}")
 
+            # For lure_boar actions, mark the boar as discovered when ends
+            if action.kind == "lure_boar" and action.target:
+                target_boar_id = action.target
+                if target_boar_id in state.resources:
+                    node = state.resources[target_boar_id]
+                    if node.type == "boar":
+                        node.discovered = True
+                        print(f"  Lure boar action ended, marking "
+                              f"{target_boar_id} as discovered")
+
             # For build actions, complete the building work node
             # when action ends (complete immediately, not wait for next tick)
             if action.kind == "build" and action.target:
@@ -764,6 +1054,26 @@ def advance_timelines(state: GameState):
             # Mark action as completed
             if action.action_id:
                 state.completed_actions.add(action.action_id)
+
+            # Mark action as executed in step (for non-produce, finite actions)
+            # Infinite actions (gather, scout, etc.) should NOT be marked as
+            # executed immediately because they can be interrupted by higher
+            # priority actions. They will be marked as executed when they
+            # actually end (e.g., when resource is depleted).
+            if (action.step_id and action.action_id and
+                    action.kind != "produce" and
+                    action.end is not None):
+                # Only mark finite actions as executed
+                if unit.id in state.unit_steps:
+                    step = next(
+                        (s for s in state.unit_steps[unit.id]
+                         if s["id"] == action.step_id),
+                        None
+                    )
+                    if step:
+                        if "executed_actions" not in step:
+                            step["executed_actions"] = set()
+                        step["executed_actions"].add(action.action_id)
 
             # For produce/build actions, immediately re-check the step to
             # queue the next action (allows continuous production/building)
@@ -829,12 +1139,21 @@ def advance_timelines(state: GameState):
                                     complete_building(state, node)
 
                         # Re-check step immediately to queue next produce/build
+                        # Note: select_action_from_step already selects by
+                        # priority (actions are sorted by priority in
+                        # parse_steps)
                         selected_action = select_action_from_step(step, state)
                         if selected_action:
                             # Start next action right after current one ends
                             _execute_action_from_step(
                                 unit, selected_action, step, state, action.end
                             )
+                            # If the selected action is infinite (gather,
+                            # scout, etc.), the priority check in
+                            # advance_timelines will handle switching to higher
+                            # priority actions when they become available.
+                            # Infinite actions are NOT marked as executed
+                            # immediately, so they can be interrupted.
 
             # Track units with ended actions for step re-checking
             if action.step_id:
@@ -845,6 +1164,91 @@ def advance_timelines(state: GameState):
 
     # Check for step triggers after all timelines advanced
     _check_step_triggers(state, units_with_ended_actions)
+
+
+def _check_priority_switch(state: GameState, unit, current_action):
+    """
+    Check if a higher priority action has become available for a unit
+    with an infinite action (gather, scout, etc.).
+    If so, end the current action and switch to the higher priority one.
+    """
+    if unit.id not in state.unit_steps:
+        return
+
+    # Only check "on_creation" steps for priority switching
+    # Other steps are triggered by action completion
+    for step in state.unit_steps[unit.id]:
+        if step["trigger"] != "on_creation":
+            continue
+
+        # Get the priority of the current action
+        current_priority = None
+        if current_action.step_id == step["id"]:
+            # Find the priority of the current action in the step
+            for action_def in step["actions"]:
+                if (action_def.get("id") ==
+                        current_action.data.get("_instruction_id")):
+                    current_priority = action_def.get("priority", 999)
+                    break
+
+        # If we couldn't find the priority, don't switch
+        if current_priority is None:
+            continue
+
+        # Check if a higher priority action is available
+        from aoe2_tools.services.sim.actions import select_action_from_step
+        from aoe2_tools.services.sim.io import _execute_action_from_step
+
+        # Check if a higher priority action is available
+        selected_action = select_action_from_step(step, state)
+        if selected_action:
+            selected_priority = selected_action.get("priority", 999)
+            selected_instruction_id = selected_action.get("id")
+            current_instruction_id = current_action.data.get("_instruction_id")
+
+            # Only switch if:
+            # 1. Selected action has lower priority number (higher priority)
+            # 2. It's a different action (different instruction ID)
+            # 3. The current action hasn't already been ended
+            # 4. We haven't already switched to this action (check if unit
+            #    already has an action with this instruction_id starting at
+            #    current time)
+            if (selected_priority < current_priority and
+                    selected_instruction_id != current_instruction_id and
+                    current_action.end is None):
+                # Check if we've already created this action in this tick
+                already_switched = False
+                for existing_action in unit.actions:
+                    if (existing_action.data.get("_instruction_id") ==
+                            selected_instruction_id and
+                            existing_action.start == state.time):
+                        already_switched = True
+                        break
+
+                if already_switched:
+                    # Already switched to this action - just end current one
+                    current_action.end = state.time
+                    if current_action.action_id:
+                        state.completed_actions.add(current_action.action_id)
+                    break
+
+                # End the current action and switch to higher priority one
+                current_action.end = state.time
+                # Mark current action as completed
+                if current_action.action_id:
+                    state.completed_actions.add(current_action.action_id)
+                # Mark action as executed in step (for infinite actions that
+                # end due to priority switch)
+                if current_action.action_id:
+                    if "executed_actions" not in step:
+                        step["executed_actions"] = set()
+                    step["executed_actions"].add(current_action.action_id)
+                # Execute the higher priority action
+                _execute_action_from_step(
+                    unit, selected_action, step, state, state.time
+                )
+                # Only switch once per tick
+                break
 
 
 def _check_active_steps_for_unit(state: GameState, unit):
@@ -957,6 +1361,37 @@ def _check_active_steps_for_unit(state: GameState, unit):
                 )
                 # Only execute one action per tick
                 break
+            else:
+                # No action available from this step - add idle action
+                # This happens when all actions in the step are unavailable
+                # (e.g., build action target already exists, no resources,
+                # sheep not discovered yet). Mark it with step_id so we can
+                # re-check the step on subsequent ticks.
+                from aoe2_tools.services.sim.actions import Action
+                current_time = state.time
+                if unit.actions:
+                    # Find the latest end time
+                    latest_end = None
+                    for action in unit.actions:
+                        if action.end is not None:
+                            if latest_end is None or action.end > latest_end:
+                                latest_end = action.end
+                    if latest_end is not None:
+                        current_time = max(latest_end, state.time)
+
+                idle_action = Action(
+                    kind="idle",
+                    start=current_time,
+                    # Infinite idle - will be removed when step re-checks
+                    end=None,
+                    target=None,
+                    data={},
+                    # Mark with step_id so we can re-check
+                    step_id=step["id"],
+                )
+                unit.add_action(idle_action)
+                # Only add idle once per tick
+                break
 
 
 def _check_step_triggers(
@@ -1010,6 +1445,23 @@ def _check_step_triggers(
                             step["executed_actions"].add(
                                 last_action.action_id
                             )
+
+                # For lure_boar actions, check if target boar is now discovered
+                # If it is, the lure_boar action is "done" and shouldn't retry
+                if (last_action.kind == "lure_boar" and
+                        last_action.target):
+                    target_boar_id = last_action.target
+                    if target_boar_id in state.resources:
+                        node = state.resources[target_boar_id]
+                        if node.type == "boar" and node.discovered:
+                            # Boar is discovered, mark this action as executed
+                            # (already marked above, but ensure it's in set)
+                            if last_action.action_id:
+                                if "executed_actions" not in step:
+                                    step["executed_actions"] = set()
+                                step["executed_actions"].add(
+                                    last_action.action_id
+                                )
 
             # Re-check step for next available action
             # (will skip executed ones, but allow produce to queue)

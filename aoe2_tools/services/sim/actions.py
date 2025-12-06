@@ -131,7 +131,8 @@ def parse_steps(
             action_id = action_raw.get("id")
             kind = action_raw.get("action_type")
             priority = action_raw.get("priority", 0)
-            params = action_raw.get("params", {})
+            # Make a copy of params to avoid modifying the original payload
+            params = dict(action_raw.get("params", {}))
             target = action_raw.get("target") or params.get("target")
 
             if kind not in ACTION_KINDS:
@@ -187,87 +188,142 @@ def select_action_from_step(
         step["executed_actions"] = executed_actions
 
     for action in step["actions"]:
-        action_id = action.get("id")
+        # Note: action.get("id") is the instruction ID from frontend.
+        # We no longer check executed_actions by instruction_id because
+        # the same instruction can be executed multiple times (e.g., building
+        # multiple houses). Each execution gets a unique action_id generated
+        # by _execute_action_from_step.
         kind = action["kind"]
         params = action["params"]
-
-        # For produce actions, don't check executed_actions - allow queuing
-        # For other actions, skip if already executed
-        if kind != "produce":
-            if action_id and action_id in executed_actions:
-                continue
 
         if kind == "build":
             building_type = params.get("building_type")
             target = action.get("target")
 
             # Check if target building already exists (is already built)
-            # If it exists in state.units, the building is already there
-            # We should still allow the action to be selected so it appears
-            # in the timeline, but mark it so _apply_build knows to skip
-            # the actual building work
+            # If it exists, skip this action and try the next one
+            # This allows continuous building of different buildings
             if target and target in state.units:
-                # Building already exists - mark action to skip work
-                # but still return it so it appears in timeline
-                params["_building_already_exists"] = True
-                # Still need to check if we can afford it (for consistency)
-                # but we won't actually deduct resources if already exists
+                # Building already exists - skip this action
+                # Continue to next action in the step
+                continue
 
             # Check if we can afford it (accounting for pending costs)
-            # Skip resource check if building already exists
-            if not params.get("_building_already_exists"):
-                if building_type and building_type in BUILDINGS:
-                    cost = BUILDINGS[building_type].get("cost", {})
-                    # Check against available resources minus pending costs
-                    available = {
-                        "food": state.food - pending_costs["food"],
-                        "wood": state.wood - pending_costs["wood"],
-                        "gold": state.gold - pending_costs["gold"],
-                        "stone": state.stone - pending_costs["stone"],
-                    }
-                    # Create a temporary state-like object
-                    # for affordability check
+            if building_type and building_type in BUILDINGS:
+                cost = BUILDINGS[building_type].get("cost", {})
+                # Check against available resources minus pending costs
+                available = {
+                    "food": state.food - pending_costs["food"],
+                    "wood": state.wood - pending_costs["wood"],
+                    "gold": state.gold - pending_costs["gold"],
+                    "stone": state.stone - pending_costs["stone"],
+                }
+                # Create a temporary state-like object
+                # for affordability check
 
-                    class TempState:
-                        def __init__(self, available):
-                            self.food = available["food"]
-                            self.wood = available["wood"]
-                            self.gold = available["gold"]
-                            self.stone = available["stone"]
+                class TempState:
+                    def __init__(self, available):
+                        self.food = available["food"]
+                        self.wood = available["wood"]
+                        self.gold = available["gold"]
+                        self.stone = available["stone"]
 
-                    temp_state = TempState(available)
-                    if not _can_afford(temp_state, cost):
-                        continue
+                temp_state = TempState(available)
+                if not _can_afford(temp_state, cost):
+                    continue
 
-                    # Deduct resources immediately and track in pending_costs
-                    _apply_cost(state, cost)
-                    pending_costs["food"] += cost.get("food", 0)
-                    pending_costs["wood"] += cost.get("wood", 0)
-                    pending_costs["gold"] += cost.get("gold", 0)
-                    pending_costs["stone"] += cost.get("stone", 0)
-                    # Mark that cost was already paid
-                    params["_cost_paid"] = True
+                # Deduct resources immediately and track in pending_costs
+                _apply_cost(state, cost)
+                pending_costs["food"] += cost.get("food", 0)
+                pending_costs["wood"] += cost.get("wood", 0)
+                pending_costs["gold"] += cost.get("gold", 0)
+                pending_costs["stone"] += cost.get("stone", 0)
+                # Mark that cost was already paid
+                params["_cost_paid"] = True
 
-            # Action is available (even if building already exists)
+            # Action is available
             return action
 
         elif kind == "gather":
             resource = params.get("resource")
             target = action.get("target")
 
-            # Check if resource node exists and has resources
+            # Special handling: if target is a hunt/deer node but not
+            # discovered, fall back to resource-based search (prioritizes boar)
             if target and target in state.resources:
                 node = state.resources[target]
-                if node.remaining > 0:
-                    return action
-            elif resource:
-                # Find first available node of this resource type
-                for node_id, node in state.resources.items():
-                    if (node.type == resource and
+                # If target is a hunt node and not discovered, fall through to
+                # resource-based search (which will prioritize boar)
+                if node.type == "hunt" and not node.discovered:
+                    # Don't use the specific target - use resource-based search
+                    # This allows boar priority logic to work
+                    target = None
+                    # Ensure resource is set to "hunt" if not already
+                    if not resource:
+                        resource = "hunt"
+                else:
+                    # For other cases, check the specific target
+                    # For sheep, hunt, and boar nodes, must be discovered
+                    if (node.type in ("sheep", "hunt", "boar") and
+                            not node.discovered):
+                        # Node not discovered - skip this action
+                        continue
+                    if node.remaining > 0:
+                        return action
+                    else:
+                        # If target has no resources, fall through to
+                        # resource-based search
+                        target = None
+                        if not resource:
+                            resource = node.type
+                            # Map boar/hunt types to "hunt" resource
+                            if resource == "boar":
+                                resource = "hunt"
+                            elif resource == "hunt":
+                                resource = "hunt"
+
+            if resource:
+                # Special handling for "hunt" resource:
+                # prioritize boar, then deer
+                if resource == "hunt":
+                    # First, try to find an available boar node
+                    boar_nodes = [
+                        (node_id, node)
+                        for node_id, node in state.resources.items()
+                        if (node.type == "boar" and
                             node.remaining > 0 and
-                            node.discovered):
+                            node.discovered)
+                    ]
+                    if boar_nodes:
+                        # Sort by ID for consistent ordering, take first
+                        boar_nodes.sort(key=lambda x: x[0])
+                        node_id, _ = boar_nodes[0]
                         action["target"] = node_id
                         return action
+
+                    # No boar available, try deer/hunt nodes
+                    # Note: deer nodes must be discovered (lured) first
+                    hunt_nodes = [
+                        (node_id, node)
+                        for node_id, node in state.resources.items()
+                        if (node.type == "hunt" and
+                            node.remaining > 0 and
+                            node.discovered)
+                    ]
+                    if hunt_nodes:
+                        # Sort by ID for consistent ordering, take first
+                        hunt_nodes.sort(key=lambda x: x[0])
+                        node_id, _ = hunt_nodes[0]
+                        action["target"] = node_id
+                        return action
+                else:
+                    # For other resources, find first available node
+                    for node_id, node in state.resources.items():
+                        if (node.type == resource and
+                                node.remaining > 0 and
+                                node.discovered):
+                            action["target"] = node_id
+                            return action
 
             # No available resource, try next action
             continue
@@ -345,8 +401,33 @@ def select_action_from_step(
             # Research action is available
             return action
 
+        elif kind == "lure_boar":
+            target = action.get("target")
+            # If target is provided, check if it exists and is valid
+            if target:
+                if target in state.resources:
+                    node = state.resources[target]
+                    if node.type == "boar":
+                        # Check if boar is already discovered
+                        # If discovered, skip this action (vil will go idle)
+                        if node.discovered:
+                            continue
+                        # Boar node exists, is valid, and not yet discovered
+                        return action
+                # Target specified but invalid - skip this action
+                continue
+            else:
+                # No target specified - find first available undiscovered boar
+                for node_id, node in state.resources.items():
+                    if node.type == "boar" and not node.discovered:
+                        # Found an undiscovered boar node - assign it as target
+                        action["target"] = node_id
+                        return action
+                # No undiscovered boar nodes available - skip this action
+                continue
+
         else:
-            # For other action types (idle, walk, scout, lure),
+            # For other action types (idle, walk, scout, lure_deer),
             # assume available
             return action
 

@@ -22,6 +22,11 @@
     ],
     "resources": [
         {
+            "name": "wood",
+            "tiles": 1000,
+            "dist": [10, 15]
+        },
+        {
             "name": "berries",
             "tiles": 7,
             "dist": [8, 15]

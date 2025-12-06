@@ -16,11 +16,15 @@ FOOD_DECAY_RATES = {
     "Boar": 0.40,
 }
 
-FOOD_AMOUNTS = {
-    "Sheep": 100,
-    "Deer": 140,
-    "Boar": 340,
-    "Farm": 175,
+RESOURCE_AMOUNTS = {
+    "Sheep": {"food": 100, "wood": 0, "gold": 0, "stone": 0},
+    "Deer": {"food": 140, "wood": 140, "gold": 0, "stone": 0},
+    "Boar": {"food": 340, "wood": 0, "gold": 0, "stone": 0},
+    "Farm": {"food": 175, "wood": 0, "gold": 0, "stone": 0},
+    "Gold": {"food": 0, "wood": 0, "gold": 800, "stone": 0},
+    "Stone": {"food": 0, "wood": 0, "gold": 0, "stone": 800},
+    "Wood": {"food": 0, "wood": 100, "gold": 0, "stone": 0},
+    "Berries": {"food": 125, "wood": 0, "gold": 0, "stone": 0},
 }
 
 LURE = {
@@ -217,17 +221,5 @@ TECHS = {
         "worker": "TownCenter",
     },
 }
-
-DEFAULT_STARTING_RESOURCES = {
-    "food": 200,
-    "wood": 200,
-    "gold": 100,
-    "stone": 200,
-}
-
-MAX_SHEEP_FROM_MAP = 4
-MAX_SHEEP_FROM_SCOUT = 4
-MAX_DEER_FROM_LURE = 4
-MAX_BOAR_FROM_LURE = 2
 
 TICK_SECONDS = 1

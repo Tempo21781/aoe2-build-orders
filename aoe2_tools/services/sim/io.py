@@ -24,9 +24,14 @@ def _execute_action_from_step(
 ):
     """Execute an action from a step and add it to the unit."""
     kind = action_data["kind"]
-    action_id = action_data["id"]
+    instruction_id = action_data.get("id")  # Instruction ID from frontend
     params = action_data["params"]
     target = action_data.get("target")
+
+    # Generate a unique action ID for this execution
+    # This allows the same instruction to be executed multiple times
+    state.next_action_id += 1
+    action_id = f"{unit.id}-action-{state.next_action_id}"
 
     # Calculate duration
     end = None
@@ -54,19 +59,21 @@ def _execute_action_from_step(
     # Create Action object
     # Make sure to copy params (which may have _cost_paid) to data
     action_data_dict = dict(params) if params else {}
+    # Store instruction_id in data for reference
+    if instruction_id:
+        action_data_dict["_instruction_id"] = instruction_id
     action = Action(
         kind=kind,
         start=current_time,
         end=end,
         target=target,
         data=action_data_dict,
-        action_id=action_id,
+        action_id=action_id,  # Use generated unique action ID
         step_id=step.get("id"),
     )
 
     # Track action ID
-    if action_id:
-        state.action_ids[action_id] = unit.id
+    state.action_ids[action_id] = unit.id
 
     # Add to unit
     unit.add_action(action)

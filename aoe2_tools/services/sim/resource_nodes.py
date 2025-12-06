@@ -5,7 +5,7 @@ from typing import Set
 from aoe2_tools.services.sim.constants import (
     GATHER_RATES,
     FOOD_DECAY_RATES,
-    FOOD_AMOUNTS,
+    RESOURCE_AMOUNTS,
     BUILDINGS,
     UNITS,
     TECHS,
@@ -85,36 +85,36 @@ def create_berries_node(id: str, amount: float) -> ResourceNode:
 # Decaying Food Pools
 # -----------------------------
 
-def create_sheep_node(id: str) -> ResourceNode:
+def create_sheep_node(id: str, discovered: bool = False) -> ResourceNode:
     return ResourceNode(
         id=id,
         type="sheep",
-        remaining=FOOD_AMOUNTS["Sheep"],
+        remaining=RESOURCE_AMOUNTS["Sheep"]["food"],
         rate_per_unit=GATHER_RATES["Sheep"],
         decay_per_second=FOOD_DECAY_RATES["Sheep"],
-        discovered=True,
+        discovered=discovered,
     )
 
 
-def create_deer_node(id: str) -> ResourceNode:
+def create_deer_node(id: str, discovered: bool = False) -> ResourceNode:
     return ResourceNode(
         id=id,
         type="hunt",
-        remaining=FOOD_AMOUNTS["Deer"],
+        remaining=RESOURCE_AMOUNTS["Deer"]["food"],
         rate_per_unit=GATHER_RATES["Hunt"],
         decay_per_second=FOOD_DECAY_RATES["Hunt"],
-        discovered=True,
+        discovered=discovered,
     )
 
 
-def create_boar_node(id: str) -> ResourceNode:
+def create_boar_node(id: str, discovered: bool = False) -> ResourceNode:
     return ResourceNode(
         id=id,
         type="boar",
-        remaining=FOOD_AMOUNTS["Boar"],
+        remaining=RESOURCE_AMOUNTS["Boar"]["food"],
         rate_per_unit=GATHER_RATES["Hunt"],
         decay_per_second=FOOD_DECAY_RATES["Boar"],
-        discovered=True,
+        discovered=discovered,
     )
 
 

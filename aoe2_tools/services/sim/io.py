@@ -35,11 +35,34 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
 
     for uid, actions_raw in raw_actions.items():
         if uid not in state.units:
-            continue
-        unit = state.units[uid]
-        actions = parse_actions(actions_raw)
-        for a in actions:
-            unit.add_action(a)
+            # Unit has actions but doesn't exist - likely created in previous simulation
+            # For villagers, don't create them here - they'll be created when produced
+            # Store actions to be applied when the unit is created
+            if uid.startswith("vil-"):
+                # Store pending actions for villagers - they'll be applied when created
+                state.pending_actions[uid] = actions_raw
+                continue
+            elif uid.startswith("scout-"):
+                u = Scout(id=uid)
+            elif uid.startswith("tc-"):
+                u = Building(id=uid, building_type="tc")
+            else:
+                # Try to infer building type from ID (e.g., "House-1" -> "House")
+                parts = uid.split("-")
+                if len(parts) >= 2:
+                    building_type = parts[0]
+                    u = Building(id=uid, building_type=building_type)
+                else:
+                    # Unknown unit type, skip
+                    continue
+            state.add_unit(u)
+        
+        if uid in state.units:
+            unit = state.units[uid]
+            # Parse actions - backend will calculate start/end times if not provided
+            actions = parse_actions(actions_raw, current_time=0)
+            for a in actions:
+                unit.add_action(a)
 
     return simulate(state, max_time=max_time)
 

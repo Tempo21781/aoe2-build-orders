@@ -18,6 +18,46 @@ class Unit:
         if action.kind not in self.allowed_actions:
             raise ValueError(
                 f"Unit {self.id} cannot perform action {action.kind}")
+
+        # Ensure no concurrent actions - adjust start time if needed
+        if self.actions:
+            # Find the latest end time among finite actions
+            # For infinite actions, check if new action overlaps
+            latest_end = None
+            has_overlapping_infinite = False
+
+            for existing_action in self.actions:
+                if existing_action.end is None:
+                    # Infinite action - if new action overlaps, mark it
+                    if action.start >= existing_action.start:
+                        # New action starts during/after infinite
+                        has_overlapping_infinite = True
+                        candidate = existing_action.start
+                        if latest_end is None or candidate > latest_end:
+                            latest_end = candidate
+                else:
+                    # Finite action - use its end time
+                    if latest_end is None or existing_action.end > latest_end:
+                        latest_end = existing_action.end
+
+            # Adjust new action if it overlaps
+            if latest_end is not None and action.start <= latest_end:
+                # Calculate duration if action has an end time
+                duration = None
+                if action.end is not None:
+                    duration = action.end - action.start
+
+                # Start new action right after latest action ends
+                # For infinite actions starting at same time, add 1 to avoid
+                # concurrent actions
+                if has_overlapping_infinite and action.start == latest_end:
+                    action.start = latest_end + 1
+                else:
+                    action.start = latest_end
+
+                if duration is not None:
+                    action.end = action.start + duration
+
         self.actions.append(action)
         self.actions.sort(key=lambda a: a.start)
 
@@ -47,6 +87,7 @@ class Villager(Unit):
                 "gather",
                 "build",
                 "lure_boar",
+                "blank",
             },
         )
 

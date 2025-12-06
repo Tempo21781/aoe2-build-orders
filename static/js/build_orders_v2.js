@@ -18,6 +18,7 @@
     actions: {},
     simResult: null,
     selectedUnits: new Set(),
+    originalUnitIds: new Set(), // Track which units are original (not created during simulation)
   };
 
   let resourceChart = null;
@@ -26,6 +27,7 @@
 
   const COLORS = {
     idle: "#aa0000",
+    blank: "transparent",       // transparent - unit being produced
     gather_sheep: "#005a00",    // dark green
     gather_hunt: "#2e8b57",     // lighter green
     gather_berries: "#9acd32",  // lightest green
@@ -52,6 +54,18 @@
 
     initDefaultUnits();
     attachRowAndButtonHandlers();
+    
+    // Sync timeline width on window resize
+    let resizeTimeout;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        if (resourceChart && state.simResult) {
+          renderTimelineGrid();
+        }
+      }, 250);
+    });
+    
     runSimulation(); // initial sim with no actions
   }
 
@@ -59,20 +73,24 @@
     state.units = {};
     state.actions = {};
     state.selectedUnits.clear();
+    state.originalUnitIds.clear();
 
     const vils = state.startingState.villagers;
     for (let i = 1; i <= vils; i++) {
       const id = `vil-${i}`;
       state.units[id] = { type: "villager" };
       state.actions[id] = [];
+      state.originalUnitIds.add(id);
     }
     if (state.startingState.scout) {
       state.units["scout-1"] = { type: "scout" };
       state.actions["scout-1"] = [];
+      state.originalUnitIds.add("scout-1");
     }
     if (state.startingState.tc) {
       state.units["tc-1"] = { type: "tc" };
       state.actions["tc-1"] = [];
+      state.originalUnitIds.add("tc-1");
     }
   }
 
@@ -230,13 +248,6 @@
     return actions;
   }
 
-  function getUnitLastEnd(unitId) {
-    const acts = state.actions[unitId] || [];
-    if (!acts.length) return 0;
-    const last = acts[acts.length - 1];
-    return last.end != null ? last.end : last.start;
-  }
-
   function applyChosenActionToSelection(actionDef) {
     const ids = Array.from(state.selectedUnits);
     if (!ids.length) return;
@@ -245,74 +256,21 @@
       const unitType = state.units[unitId]?.type;
       if (!unitType) return;
 
-      const start = getUnitLastEnd(unitId);
-      let end = null;
       const params = { ...(actionDef.params || {}) };
 
+      // Add action without start/end times - backend will calculate them
+      const action = {
+        action_type: actionDef.kind,
+        params: params,
+      };
+
+      // Add target for gather actions
       if (actionDef.kind === "gather") {
         const res = params.resource;
-        const target = defaultResourceTarget(res);
-        state.actions[unitId].push({
-          action_type: "gather",
-          start,
-          end,
-          target,
-          params: { resource: res },
-        });
-      } else if (actionDef.kind === "build") {
-        const building_type = params.building_type;
-        const duration = guessBuildDuration(building_type);
-        end = start + duration;
-        state.actions[unitId].push({
-          action_type: "build",
-          start,
-          end,
-          target: null,
-          params: { building_type },
-        });
-      } else if (actionDef.kind === "produce") {
-        const unit_type = params.unit_type;
-        const duration = guessProduceDuration(unit_type);
-        end = start + duration;
-        state.actions[unitId].push({
-          action_type: "produce",
-          start,
-          end,
-          target: null,
-          params: { unit_type },
-        });
-      } else if (actionDef.kind === "research") {
-        const tech = params.tech;
-        const duration = guessResearchDuration(tech);
-        end = start + duration;
-        state.actions[unitId].push({
-          action_type: "research",
-          start,
-          end,
-          target: null,
-          params: { tech },
-        });
-      } else if (actionDef.kind === "lure_deer") {
-        const duration = 40;
-        end = start + duration;
-        state.actions[unitId].push({
-          action_type: "lure_deer",
-          start,
-          end,
-          target: null,
-          params: {},
-        });
-      } else if (actionDef.kind === "lure_boar") {
-        const duration = 30;
-        end = start + duration;
-        state.actions[unitId].push({
-          action_type: "lure_boar",
-          start,
-          end,
-          target: null,
-          params: {},
-        });
+        action.target = defaultResourceTarget(res);
       }
+
+      state.actions[unitId].push(action);
     });
 
     runSimulation();
@@ -353,21 +311,60 @@
   }
 
   function buildPayload() {
-    return {
-      starting_state: {
-        food: state.startingState.food,
-        wood: state.startingState.wood,
-        gold: state.startingState.gold,
-        stone: state.startingState.stone,
-        villagers: state.startingState.villagers,
-        scout: state.startingState.scout,
-        tc: state.startingState.tc,
-      },
-      map_data: {},
-      units: state.units,
-      actions: state.actions,
-      max_time: state.maxTime,
-    };
+    // Use the returned payload as the base if available
+    // Otherwise use the initial state
+    let basePayload = null;
+    if (state.simResult && state.simResult.payload) {
+      basePayload = JSON.parse(JSON.stringify(state.simResult.payload));
+    } else {
+      // First simulation - build initial payload
+      basePayload = {
+        starting_state: {
+          food: state.startingState.food,
+          wood: state.startingState.wood,
+          gold: state.startingState.gold,
+          stone: state.startingState.stone,
+          villagers: state.startingState.villagers,
+          scout: state.startingState.scout,
+          tc: state.startingState.tc,
+        },
+        map_data: {},
+        units: {},
+        actions: {},
+        max_time: state.maxTime,
+      };
+      // Add initial units
+      state.originalUnitIds.forEach((unitId) => {
+        if (state.units[unitId]) {
+          basePayload.units[unitId] = state.units[unitId];
+        }
+      });
+    }
+    
+    // Merge in any new units created during simulation
+    if (state.simResult && state.simResult.units) {
+      Object.keys(state.simResult.units).forEach((unitId) => {
+        if (!basePayload.units[unitId]) {
+          // New unit created during simulation - add to payload
+          basePayload.units[unitId] = {
+            type: state.simResult.units[unitId].type,
+          };
+        }
+      });
+    }
+    
+    // Update actions from state.actions (which may have new actions added)
+    basePayload.actions = {};
+    Object.keys(state.actions).forEach((unitId) => {
+      if (state.actions[unitId] && state.actions[unitId].length > 0) {
+        basePayload.actions[unitId] = state.actions[unitId];
+      }
+    });
+    
+    // Always use current max_time from the input field
+    basePayload.max_time = state.maxTime;
+    
+    return basePayload;
   }
 
   async function runSimulation() {
@@ -392,6 +389,30 @@
       }
       const data = await res.json();
       state.simResult = data;
+      
+      // Merge units from simulation result into state.units
+      // This ensures newly created units (like produced villagers) appear in the timeline
+      if (data.units) {
+        Object.keys(data.units).forEach((unitId) => {
+          if (!state.units[unitId]) {
+            // New unit created during simulation
+            state.units[unitId] = { type: data.units[unitId].type };
+            // Initialize actions array - will be updated from payload below
+            if (!state.actions[unitId]) {
+              state.actions[unitId] = [];
+            }
+          }
+        });
+      }
+      
+      // Update state.actions from the returned payload
+      // This is the source of truth - actions without start/end times
+      if (data.payload && data.payload.actions) {
+        Object.keys(data.payload.actions).forEach((unitId) => {
+          state.actions[unitId] = data.payload.actions[unitId] || [];
+        });
+      }
+      
       if (resultsBox) resultsBox.textContent = JSON.stringify(data, null, 2);
       renderTimelineGrid();
       renderResourceChart();
@@ -476,8 +497,33 @@
       return a.localeCompare(b);
     });
 
-    const maxTime = state.simResult?.time?.slice(-1)[0] ?? state.maxTime;
+    // Get max time from chart's x-axis scale if available, otherwise from data
+    let maxTime = state.maxTime;
+    if (resourceChart) {
+      const xScale = resourceChart.scales.x;
+      if (xScale) {
+        maxTime = xScale.max;
+      }
+    } else {
+      maxTime = state.simResult?.time?.slice(-1)[0] ?? state.maxTime;
+    }
+    
     const cols = Math.ceil(maxTime / CELL_SECONDS);
+
+    // Calculate cell width to match resource chart time scale
+    let cellWidth = null;
+    if (resourceChart && maxTime > 0) {
+      // Get chart's plot area width (actual chart area, excluding padding)
+      const chartArea = resourceChart.chartArea;
+      if (chartArea) {
+        const plotWidth = chartArea.right - chartArea.left;
+        if (plotWidth > 0) {
+          // Calculate width per second, then per cell
+          const widthPerSecond = plotWidth / maxTime;
+          cellWidth = widthPerSecond * CELL_SECONDS;
+        }
+      }
+    }
 
     unitsOrdered.forEach((id) => {
       const u = state.units[id];
@@ -500,7 +546,13 @@
 
       const grid = document.createElement("div");
       grid.style.display = "grid";
-      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      if (cellWidth && cellWidth > 0) {
+        // Use fixed cell width to match chart time scale
+        grid.style.gridTemplateColumns = `repeat(${cols}, ${cellWidth}px)`;
+      } else {
+        // Fallback to flexible columns if chart not available
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      }
       grid.style.gap = "1px";
       grid.style.padding = "4px 4px 4px 2px";
       grid.style.background = "#333";
@@ -554,6 +606,7 @@
       if (k === "build") return "build";
       if (k === "walk") return "walk";
       if (k === "idle") return "idle";
+      if (k === "blank") return "blank";
       if (k === "produce") return "tc_produce";
       if (k === "research") return "tc_research";
       if (k === "lure_deer" || k === "lure_boar") return "lure";
@@ -601,12 +654,18 @@
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         scales: {
           x: { title: { display: true, text: "Time (s)" } },
           y: { title: { display: true, text: "Amount" } },
         },
       },
     });
+
+    // After chart renders, re-render timeline to match time scale
+    setTimeout(() => {
+      renderTimelineGrid();
+    }, 100);
   }
 
   document.addEventListener("DOMContentLoaded", init);

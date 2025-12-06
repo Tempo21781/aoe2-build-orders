@@ -7,6 +7,7 @@ from aoe2_tools.services.sim.resource_nodes import (
     create_build_work_node,
     create_work_node,
 )
+from aoe2_tools.services.sim.actions import parse_actions
 from aoe2_tools.services.sim.constants import (
     TICK_SECONDS,
     FOOD_AMOUNTS,
@@ -100,11 +101,19 @@ def complete_building(state: GameState, node: ResourceNode):
 def complete_work(state: GameState, node: ResourceNode):
     if node.subtype == "produce":
         unit_type = node.item
-        count = len([u for u in state.units.values() if u.type == unit_type])
-        new_id = f"{unit_type}-{count + 1}"
         if unit_type == "Villager":
+            # Count existing villagers (type is lowercase "villager")
+            count = len([
+                u for u in state.units.values() if u.type == "villager"
+            ])
+            new_id = f"vil-{count + 1}"
             new_unit = Villager(id=new_id)
         else:
+            # For other units, use the unit_type as-is for counting and ID
+            count = len([
+                u for u in state.units.values() if u.type == unit_type
+            ])
+            new_id = f"{unit_type}-{count + 1}"
             new_unit = Unit(
                 id=new_id,
                 type=unit_type,
@@ -117,9 +126,34 @@ def complete_work(state: GameState, node: ResourceNode):
                     "lure_boar",
                     "produce",
                     "research",
+                    "blank",
                 },
             )
         state.add_unit(new_unit)
+
+        # Insert a blank action from time 0 to production completion
+        # This prevents the unit from doing anything before it's created
+        from aoe2_tools.services.sim.actions import Action
+        blank_action = Action(
+            kind="blank",
+            start=0,
+            end=state.time,
+            target=None,
+            data={},
+        )
+        new_unit.add_action(blank_action)
+
+        # Apply any pending actions for this unit
+        # Parse with current_time set to production completion
+        if new_id in state.pending_actions:
+            actions = parse_actions(
+                state.pending_actions[new_id],
+                current_time=state.time
+            )
+            for a in actions:
+                new_unit.add_action(a)
+            del state.pending_actions[new_id]
+
         del state.resources[node.id]
 
     elif node.subtype == "research":
@@ -129,6 +163,78 @@ def complete_work(state: GameState, node: ResourceNode):
         elif tech == "Castle":
             state.age = "Castle"
         del state.resources[node.id]
+
+
+def handle_depleted_sheep(state: GameState, node: ResourceNode):
+    """When a sheep node is depleted, transition villagers to next sheep."""
+    if node.type != "sheep" or node.remaining > 0:
+        return
+
+    # Find villagers currently gathering from this node
+    # Check their current actions since workers are cleared each tick
+    villagers_to_transition = []
+    for unit in state.units.values():
+        if unit.type != "villager":
+            continue
+        action = unit.current_action(state.time)
+        if action and action.kind == "gather" and action.target == node.id:
+            villagers_to_transition.append(unit)
+
+    if not villagers_to_transition:
+        return
+
+    # Find next available sheep node
+    sheep_nodes = [
+        n for n in state.resources.values()
+        if n.type == "sheep" and n.remaining > 0 and n.id != node.id
+    ]
+
+    from aoe2_tools.services.sim.actions import Action
+
+    for unit in villagers_to_transition:
+        # Find current gather action targeting this node
+        current_action = unit.current_action(state.time)
+        if not current_action:
+            continue
+
+        # End the current gather action
+        if current_action.end is None:
+            current_action.end = state.time
+
+        if sheep_nodes:
+            # Sort by ID to get consistent ordering (sheep-1, sheep-2, etc.)
+            sheep_nodes.sort(key=lambda n: n.id)
+            next_sheep = sheep_nodes[0]
+
+            # Add idle action for 1 second, then gather
+            idle_action = Action(
+                kind="idle",
+                start=state.time,
+                end=state.time + 1,
+                target=None,
+                data={},
+            )
+            unit.add_action(idle_action)
+
+            # Add new gather action for next sheep
+            gather_action = Action(
+                kind="gather",
+                start=state.time + 1,
+                end=None,
+                target=next_sheep.id,
+                data={"resource": "sheep"},
+            )
+            unit.add_action(gather_action)
+        else:
+            # No more sheep available - idle indefinitely
+            idle_action = Action(
+                kind="idle",
+                start=state.time,
+                end=None,  # Infinite idle
+                target=None,
+                data={},
+            )
+            unit.add_action(idle_action)
 
 
 def complete_zero_remaining_nodes(state: GameState):
@@ -143,6 +249,10 @@ def complete_zero_remaining_nodes(state: GameState):
             complete_building(state, node)
         elif node.type == "work":
             complete_work(state, node)
+        elif node.type == "sheep":
+            # Handle sheep depletion before deleting
+            handle_depleted_sheep(state, node)
+            del state.resources[nid]
         else:
             del state.resources[nid]
 
@@ -210,6 +320,7 @@ def _apply_produce(state: GameState, unit, action):
     )
     wn.add_worker(unit.id)
     state.add_resource_node(wn)
+    action.target = work_id
     action.data["_work_created"] = True
 
 
@@ -238,6 +349,7 @@ def _apply_research(state: GameState, unit, action):
     )
     wn.add_worker(unit.id)
     state.add_resource_node(wn)
+    action.target = work_id
     action.data["_work_created"] = True
 
 
@@ -263,6 +375,7 @@ def _apply_build(state: GameState, unit, action):
     node.item = btype
     node.add_worker(unit.id)
     state.add_resource_node(node)
+    action.target = work_id
     action.data["_work_created"] = True
 
 

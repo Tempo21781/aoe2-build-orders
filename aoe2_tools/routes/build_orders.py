@@ -276,11 +276,16 @@ def simulate_build_orders_route():
     =====================================================================
 
     This endpoint simulates an AoE2 economy from an arbitrary starting
-    state, arbitrary unit list, and arbitrary unit action timelines.  
+    state, arbitrary unit list, and arbitrary unit action timelines.
     The output contains everything needed to visualise a build order,
     detect mistakes, and auto-generate improvement suggestions.
     """
 
     payload = request.get_json(force=True) or {}
     result = simulate_build_order(payload)
-    return jsonify(result)
+    if payload:
+        return jsonify({
+            **result,
+            "payload": payload,
+        })
+    return result

@@ -57,7 +57,9 @@
   <!-- Resources chart -->
   <div id="sim-results" style="display:none; padding:15px; border-radius:6px; background:rgba(245,245,245,0.06);">
     <h2 style="margin-top:0; font-size:16px;">Resources over time</h2>
-    <canvas id="resource-chart" style="max-height:260px;"></canvas>
+    <div style="position:relative; height:260px;">
+      <canvas id="resource-chart"></canvas>
+    </div>
 
     <h3 style="margin-top:15px; font-size:13px;">Raw response</h3>
     <pre id="sim-json"

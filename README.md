@@ -8,6 +8,24 @@ using **Python + Flask**, with the goal of eventually extending it to support:
 - Displaying and managing build orders  
 - **Generating new build orders programmatically** (future functionality)
 
+## Build Order Simulator
+
+The project includes a demo build order simulator that models AoE2 economic gameplay. The simulator:
+
+- **Initializes game state** from map data (JSON files like `arabia.json`) that define resource nodes (wood, gold, stone, sheep, deer, boar, etc.)
+- **Creates unit objects** for villagers, scouts, buildings, and other entities with their own action timelines
+- **Simulates by iterating over seconds** (ticks), where each tick:
+  - Assigns units to resource nodes for gathering
+  - Applies resource gathering and decay rates
+  - Processes special actions (building, production, research, luring)
+  - Advances unit timelines and checks for action completion
+  - Records resource levels over time
+- **Uses a step-based action system** where units have prioritized action lists with triggers (e.g., "on_creation" or after specific actions complete)
+- **Tracks resource depletion** and automatically transitions villagers to next available nodes
+- **Supports priority switching** where units can interrupt lower-priority actions when higher-priority ones become available
+
+The simulator outputs a complete timeline showing resource curves, unit actions, and build completion timings, which can be visualized in the frontend as Gantt charts and resource graphs.
+
 This repository is **not intended for public distribution** unless explicitly permitted by the original author.
 
 ---
@@ -41,13 +59,4 @@ Then visit:
 ```http
 http://localhost:5000
 ```
----
-
-## Current Goals
-
-- Migrate the JS/Node Eleventy-based project into a clean Python/Flask architecture  
-- Recreate original tool functionality using Python services and Jinja templates  
-- Add a **build order generator** capable of producing customised or civ-specific build orders  
-- Keep this project modular so future features can be added easily  
-
 ---

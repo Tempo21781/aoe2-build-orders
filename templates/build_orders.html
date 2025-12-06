@@ -3,175 +3,97 @@
 {% block title %}Build Orders - AOE2 Build Orders{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 1400px; margin: 0 auto; padding: 20px;">
-  <h1 style="margin-bottom: 10px;">Build Order Planner</h1>
-  <p style="margin-top: 0; color: #ccc;">Design and simulate AOE2 build orders with a timeline-based editor.</p>
+<div style="max-width: 1400px; margin: 0 auto; padding: 20px;">
 
-  <!-- Top controls: map / civ / starting state (for later) -->
-  <div style="display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 20px; padding: 15px; background-color: rgba(245,245,245,0.08); border-radius: 8px;">
+  <!-- Top controls -->
+  <div style="display:flex; gap:20px; margin-bottom:15px;">
     <div>
-      <label for="map-select" style="display:block; margin-bottom: 4px;">Map</label>
-      <select id="map-select" style="padding: 6px 8px; min-width: 150px;">
-        <option value="">Generic / Custom</option>
+      <label for="map-select" style="display:block; font-weight:bold; margin-bottom:4px;">Map</label>
+      <select id="map-select" style="padding:6px 10px; min-width:160px;">
+        <option value="Arabia">Arabia</option>
         {% for map in maps %}
         <option value="{{ map }}">{{ map|title }}</option>
         {% endfor %}
       </select>
     </div>
     <div>
-      <label for="civ-select" style="display:block; margin-bottom: 4px;">Civilization</label>
-      <select id="civ-select" style="padding: 6px 8px; min-width: 200px;">
-        <option value="">Generic civ</option>
+      <label for="civ-select" style="display:block; font-weight:bold; margin-bottom:4px;">Civilization</label>
+      <select id="civ-select" style="padding:6px 10px; min-width:180px;">
+        <option value="Generic">Generic</option>
         {% for civ in civs %}
         <option value="{{ civ.name }}">{{ civ.name }}</option>
         {% endfor %}
       </select>
     </div>
-
     <div>
-      <label style="display:block; margin-bottom:4px;">Starting Resources</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input id="start-food" type="number" value="200" min="0" style="width:80px; padding:4px;" placeholder="Food">
-        <input id="start-wood" type="number" value="200" min="0" style="width:80px; padding:4px;" placeholder="Wood">
-        <input id="start-gold" type="number" value="100" min="0" style="width:80px; padding:4px;" placeholder="Gold">
-        <input id="start-stone" type="number" value="200" min="0" style="width:80px; padding:4px;" placeholder="Stone">
-      </div>
+      <label style="display:block; font-weight:bold; margin-bottom:4px;">Sim length (sec)</label>
+      <input id="sim-max-time" type="number" value="180" min="60" step="30" style="width:90px; padding:4px;">
     </div>
-
-    <div>
-      <label style="display:block; margin-bottom:4px;">Starting Units</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <div>
-          <span style="font-size:12px;">Villagers</span><br>
-          <input id="start-villagers" type="number" value="3" min="1" style="width:60px; padding:4px;">
-        </div>
-        <label style="display:flex; align-items:center; gap:4px; font-size:12px;">
-          <input id="start-scout" type="checkbox" checked>
-          Scout
-        </label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:12px;">
-          <input id="start-tc" type="checkbox" checked>
-          TC
-        </label>
-      </div>
-    </div>
-
-    <div>
-      <label style="display:block; margin-bottom:4px;">Sim Length (sec)</label>
-      <input id="sim-max-time" type="number" value="600" min="60" step="30" style="width:100px; padding:4px;">
-    </div>
-  </div>
-
-  <!-- Main layout: left = actions, right = timeline -->
-  <div style="display:flex; gap:20px; align-items:flex-start;">
-    <!-- LEFT: Action palette -->
-    <div style="flex:0 0 320px; padding:15px; background-color:rgba(245,245,245,0.06); border-radius:8px;">
-      <h2 style="margin-top:0; font-size:18px;">Actions</h2>
-
-      <!-- Villager resource actions -->
-      <h3 style="font-size:14px; margin-bottom:6px;">Gather</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-        <button class="action-button"
-                data-category="gather" data-action="sheep"
-                title="Gather Sheep"
-                style="padding:6px 8px; font-size:12px;">Sheep</button>
-        <button class="action-button" data-category="gather" data-action="hunt"
-                title="Hunt (Deer)"
-                style="padding:6px 8px; font-size:12px;">Hunt</button>
-        <button class="action-button" data-category="gather" data-action="berries"
-                title="Gather Berries"
-                style="padding:6px 8px; font-size:12px;">Berries</button>
-        <button class="action-button" data-category="gather" data-action="wood"
-                title="Gather Wood"
-                style="padding:6px 8px; font-size:12px;">Wood</button>
-        <button class="action-button" data-category="gather" data-action="gold"
-                title="Gather Gold"
-                style="padding:6px 8px; font-size:12px;">Gold</button>
-        <button class="action-button" data-category="gather" data-action="stone"
-                title="Gather Stone"
-                style="padding:6px 8px; font-size:12px;">Stone</button>
-      </div>
-
-      <!-- Build actions -->
-      <h3 style="font-size:14px; margin-bottom:6px;">Build</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-        <button class="action-button" data-category="build" data-action="House"
-                style="padding:6px 8px; font-size:12px;">House</button>
-        <button class="action-button" data-category="build" data-action="Mill"
-                style="padding:6px 8px; font-size:12px;">Mill</button>
-        <button class="action-button" data-category="build" data-action="LumberCamp"
-                style="padding:6px 8px; font-size:12px;">Lumber Camp</button>
-        <button class="action-button" data-category="build" data-action="MiningCamp"
-                style="padding:6px 8px; font-size:12px;">Mining Camp</button>
-        <button class="action-button" data-category="build" data-action="Barracks"
-                style="padding:6px 8px; font-size:12px;">Barracks</button>
-      </div>
-
-      <!-- TC actions -->
-      <h3 style="font-size:14px; margin-bottom:6px;">Town Center</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-        <button class="action-button" data-category="tc" data-action="villager"
-                style="padding:6px 8px; font-size:12px;">Train Villager</button>
-        <button class="action-button" data-category="tc" data-action="loom"
-                style="padding:6px 8px; font-size:12px;">Loom</button>
-        <button class="action-button" data-category="tc" data-action="feudal"
-                style="padding:6px 8px; font-size:12px;">Feudal Age</button>
-      </div>
-
-      <!-- Scout actions -->
-      <h3 style="font-size:14px; margin-bottom:6px;">Scout</h3>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-        <button class="action-button" data-category="scout" data-action="lure-deer"
-                style="padding:6px 8px; font-size:12px;">Lure Deer</button>
-        <button class="action-button" data-category="scout" data-action="lure-boar"
-                style="padding:6px 8px; font-size:12px;">Lure Boar</button>
-      </div>
-
-      <hr style="margin:12px 0; border-color:rgba(255,255,255,0.1);">
-
+    <div style="margin-left:auto; display:flex; align-items:flex-end; gap:10px;">
       <button id="reset-plan"
-              style="padding:6px 10px; font-size:12px; background:#444; color:#fff; border:none; border-radius:4px; cursor:pointer;">
-        Reset Plan
+              style="padding:6px 12px; font-size:13px; background:#444; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+        Reset plan
+      </button>
+      <button id="run-sim"
+              style="padding:6px 12px; font-size:13px; background:#4caf50; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+        Run simulation
       </button>
     </div>
+  </div>
 
-    <!-- RIGHT: Plan + Simulation -->
-    <div style="flex:1; display:flex; flex-direction:column; gap:15px;">
-      <!-- Unit timelines -->
-      <div style="padding:15px; background-color:rgba(245,245,245,0.06); border-radius:8px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h2 style="margin:0; font-size:18px;">Unit Timelines</h2>
-          <button id="run-sim"
-                  style="padding:8px 14px; font-size:13px; background:#4caf50; color:#fff; border:none; border-radius:4px; cursor:pointer;">
-            Run Simulation
-          </button>
-        </div>
-        <div id="unit-timelines" style="font-size:13px;">
-          <!-- Populated by JS -->
-        </div>
+  <!-- Unit rows + timeline grid -->
+  <div style="border:1px solid rgba(255,255,255,0.1); border-radius:6px; overflow:hidden; margin-bottom:20px;">
+    <!-- header row -->
+    <div style="display:grid; grid-template-columns: 140px 1fr; background:#111; color:#fff; font-weight:bold;">
+      <div style="padding:8px 10px;">Units</div>
+      <div style="padding:8px 10px;">Timeline (seconds)</div>
+    </div>
+    <!-- body -->
+    <div id="timeline-container">
+      <!-- JS fills rows here -->
+    </div>
+  </div>
+
+  <!-- Resources chart -->
+  <div id="sim-results" style="display:none; padding:15px; border-radius:6px; background:rgba(245,245,245,0.06);">
+    <h2 style="margin-top:0; font-size:16px;">Resources over time</h2>
+    <canvas id="resource-chart" style="max-height:260px;"></canvas>
+
+    <h3 style="margin-top:15px; font-size:13px;">Raw response</h3>
+    <pre id="sim-json"
+         style="max-height:260px; overflow-y:auto; background:rgba(0,0,0,0.3); padding:8px; border-radius:4px; font-size:11px;"></pre>
+  </div>
+
+  <!-- Actions Modal -->
+  <div id="actions-modal-backdrop"
+       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:#111; color:#fff; padding:20px; border-radius:8px; min-width:360px; max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 id="actions-modal-title" style="margin:0; font-size:16px;">Actions</h2>
+        <button id="actions-modal-close"
+                style="background:none; border:none; color:#aaa; cursor:pointer; font-size:18px;">×</button>
       </div>
 
-      <!-- Simulation results -->
-      <div id="sim-results" style="display:none; padding:15px; background-color:rgba(245,245,245,0.06); border-radius:8px;">
-        <h2 style="margin-top:0; font-size:18px;">Simulation Results</h2>
+      <p id="actions-modal-subtitle" style="margin:0 0 10px; font-size:12px; color:#ccc;"></p>
 
-        <div style="margin-bottom:15px;">
-          <h3 style="font-size:14px; margin:0 0 6px;">Resources over time</h3>
-          <canvas id="resource-chart" style="max-height:280px;"></canvas>
-        </div>
+      <div id="actions-modal-buttons"
+           style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <!-- Buttons injected by JS -->
+      </div>
 
-        <div style="margin-bottom:10px;">
-          <h3 style="font-size:14px; margin:0 0 6px;">Raw response</h3>
-          <pre id="sim-json"
-               style="max-height:250px; overflow-y:auto; background-color:rgba(0,0,0,0.2); padding:8px; border-radius:4px; font-size:11px;"></pre>
-        </div>
+      <div style="text-align:right;">
+        <button id="actions-modal-cancel"
+                style="padding:6px 10px; font-size:12px; background:#444; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+          Cancel
+        </button>
       </div>
     </div>
   </div>
+
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('static', filename='js/build_orders.js') }}"></script>
+<script src="{{ url_for('static', filename='js/build_orders_v2.js') }}"></script>
 {% endblock %}

@@ -15,7 +15,7 @@ from aoe2_tools.services.sim.constants import (
 @dataclass
 class ResourceNode:
     id: str
-    type: str                  # "wood", "gold", "sheep", "hunt", "boar", "berries", "building_work", "work"
+    type: str                  # "wood", "gold", "sheep", "hunt", "boar"...
     subtype: str = ""          # "produce" or "research" (only for type="work")
     item: str = ""             # unit or tech name (work nodes)
     remaining: float = 0.0

@@ -115,14 +115,16 @@ def apply_starting_overrides(state: GameState, overrides: dict):
 
     vill_target = overrides.get("villagers")
     if vill_target is not None:
-        current = len([u for u in state.units.values() if u.type == "villager"])
+        current = len(
+            [u for u in state.units.values() if u.type == "villager"])
         if vill_target > current:
             for i in range(current + 1, vill_target + 1):
                 v = Villager(id=f"vil-{i}")
                 state.add_unit(v)
         elif vill_target < current:
             for uid in list(state.units.keys()):
-                if state.units[uid].type == "villager" and int(uid.split("-")[1]) > vill_target:
+                if state.units[uid].type == "villager" and int(
+                        uid.split("-")[1]) > vill_target:
                     del state.units[uid]
 
     if overrides.get("scout") is False:

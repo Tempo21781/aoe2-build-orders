@@ -108,7 +108,16 @@ def complete_work(state: GameState, node: ResourceNode):
             new_unit = Unit(
                 id=new_id,
                 type=unit_type,
-                allowed_actions={"idle", "walk", "gather", "build", "lure_deer", "lure_boar"},
+                allowed_actions={
+                    "idle",
+                    "walk",
+                    "gather",
+                    "build",
+                    "lure_deer",
+                    "lure_boar",
+                    "produce",
+                    "research",
+                },
             )
         state.add_unit(new_unit)
         del state.resources[node.id]

@@ -7,7 +7,7 @@ from aoe2_tools.services.sim.state import (
     GameState,
 )
 from aoe2_tools.services.sim.actions import parse_actions
-from aoe2_tools.services.sim.units import Unit, Villager, Scout, Building
+from aoe2_tools.services.sim.units import Villager, Scout, Building
 from aoe2_tools.services.sim.engine import simulate
 
 
@@ -15,7 +15,6 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
     map_data = payload.get("map_data", None)
     starting_state = payload.get("starting_state", {})
     raw_units = payload.get("units", {})
-    raw_resources = payload.get("resources", {})
     raw_actions = payload.get("actions", {})
     max_time = int(payload.get("max_time", 900))
 

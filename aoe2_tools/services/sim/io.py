@@ -184,7 +184,7 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
         steps = state.unit_steps[uid]
         for step in steps:
             if step["trigger"] == "on_creation":
-                selected_action = select_action_from_step(step, state, pending_costs)
+                selected_action = select_action_from_step(step, state, pending_costs, unit_id=unit.id)
                 if selected_action:
                     _execute_action_from_step(
                         unit, selected_action, step, state, 0

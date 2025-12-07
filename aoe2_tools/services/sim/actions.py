@@ -161,7 +161,8 @@ def parse_steps(
 
 
 def select_action_from_step(
-    step: Dict[str, Any], state, pending_costs: Dict[str, float] = None
+    step: Dict[str, Any], state, pending_costs: Dict[str, float] = None,
+    unit_id: str = None
 ) -> Optional[Dict[str, Any]]:
     """
     Select the first available action from a step based on priority.
@@ -173,6 +174,7 @@ def select_action_from_step(
         state: GameState to check resources against
         pending_costs: Optional dict to track pending resource costs
                        (keys: "food", "wood", "gold", "stone")
+        unit_id: Optional unit ID to check if unit is currently researching
     """
     from aoe2_tools.services.sim.constants import (
         BUILDINGS, UNITS, TECHS
@@ -329,6 +331,28 @@ def select_action_from_step(
             continue
 
         elif kind == "produce":
+            # If unit is currently researching, skip produce actions
+            # Research takes priority and blocks production
+            is_researching = False
+            if unit_id and unit_id in state.units:
+                unit = state.units[unit_id]
+                current_action = unit.current_action(state.time)
+                if current_action and current_action.kind == "research":
+                    # Unit is researching - skip produce actions
+                    is_researching = True
+                else:
+                    # Also check if there's a research work node for this unit
+                    for node_id, node in state.resources.items():
+                        if (node.subtype == "research" and
+                                unit_id in node.workers):
+                            # Unit is working on research - skip produce
+                            is_researching = True
+                            break
+
+            if is_researching:
+                # Skip produce actions while researching
+                continue
+
             # For produce actions, check if we can afford it
             # But don't check if already executing - allow queuing
             unit_type = params.get("unit_type")

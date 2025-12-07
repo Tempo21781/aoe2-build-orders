@@ -82,6 +82,121 @@
       loadMap();
     }
 
+    // Load pre-loaded build orders
+    const buildOrderSelect = document.getElementById("build-order-select");
+    if (buildOrderSelect) {
+      const loadBuildOrders = async () => {
+        try {
+          const response = await fetch("/build-orders/api/pre-loaded/list");
+          if (response.ok) {
+            const buildOrders = await response.json();
+            // Clear existing options except "Clean Start"
+            buildOrderSelect.innerHTML = '<option value="">Clean Start</option>';
+            // Add build orders
+            buildOrders.forEach(bo => {
+              const option = document.createElement("option");
+              option.value = bo.id;
+              option.textContent = bo.name;
+              buildOrderSelect.appendChild(option);
+            });
+          } else {
+            console.error("Failed to load build orders:", response.status);
+          }
+        } catch (err) {
+          console.error("Error loading build orders:", err);
+        }
+      };
+
+      const loadBuildOrder = async (buildOrderId) => {
+        if (!buildOrderId) {
+          // Clean Start - reset to default
+          initDefaultUnits();
+          renderTimelineGrid();
+          runSimulation();
+          return;
+        }
+
+        try {
+          const response = await fetch(`/build-orders/api/pre-loaded/${buildOrderId}`);
+          if (response.ok) {
+            const buildOrder = await response.json();
+            const payload = buildOrder.payload || {};
+            const actions = payload.actions || {};
+
+            // Initialize dropdown values from build order metadata
+            if (buildOrder.sim_length !== undefined) {
+              const maxTimeInput = document.getElementById("sim-max-time");
+              if (maxTimeInput) {
+                maxTimeInput.value = buildOrder.sim_length;
+                state.maxTime = buildOrder.sim_length;
+              }
+            }
+            if (buildOrder.civ) {
+              const civSelect = document.getElementById("civ-select");
+              if (civSelect) {
+                civSelect.value = buildOrder.civ;
+              }
+            }
+
+            // Load map data if specified (before applying actions)
+            const loadMapData = async () => {
+              if (buildOrder.map_name) {
+                const mapSelect = document.getElementById("map-select");
+                if (mapSelect) {
+                  mapSelect.value = buildOrder.map_name;
+                }
+                try {
+                  const mapResponse = await fetch(`/build-orders/api/map/${buildOrder.map_name}`);
+                  if (mapResponse.ok) {
+                    state.mapData = await mapResponse.json();
+                    console.log("Loaded map data:", state.mapData);
+                  } else {
+                    console.error("Failed to load map data:", mapResponse.status);
+                    state.mapData = null;
+                  }
+                } catch (err) {
+                  console.error("Error loading map data:", err);
+                  state.mapData = null;
+                }
+              }
+              
+              // Reset to default units first
+              initDefaultUnits();
+
+              // Apply actions from build order
+              Object.keys(actions).forEach(unitId => {
+                // Only set steps for this unit - don't create placeholder units
+                // Units that don't exist yet will be handled by the backend as
+                // pending actions, which will be applied when the unit is created
+                if (Array.isArray(actions[unitId])) {
+                  state.steps[unitId] = actions[unitId];
+                } else {
+                  state.steps[unitId] = [];
+                }
+              });
+
+              // Re-render timeline and run simulation
+              renderTimelineGrid();
+              runSimulation();
+            };
+            
+            await loadMapData();
+          } else {
+            console.error("Failed to load build order:", response.status);
+          }
+        } catch (err) {
+          console.error("Error loading build order:", err);
+        }
+      };
+
+      buildOrderSelect.addEventListener("change", (e) => {
+        loadBuildOrder(e.target.value);
+      });
+
+      // Load build orders list on init
+      loadBuildOrders();
+    }
+
     initDefaultUnits();
     attachRowAndButtonHandlers();
     
@@ -891,57 +1006,43 @@
     console.log("state.units keys:", Object.keys(state.units));
     console.log("state.steps keys:", Object.keys(state.steps));
     
-    // Use the returned payload as the base if available
-    // Otherwise use the initial state
-    let basePayload = null;
-    if (state.simResult && state.simResult.payload) {
-      console.log("Using previous payload as base");
-      basePayload = JSON.parse(JSON.stringify(state.simResult.payload));
-      console.log("Previous payload units:", Object.keys(basePayload.units || {}));
-      
-      // IMPORTANT: Only include original starting units, not units created during simulation
-      // This prevents buildings from previous simulations from being included in the payload,
-      // which would cause _building_already_exists to be set incorrectly
-      basePayload.units = {};
-      state.originalUnitIds.forEach((unitId) => {
-        if (state.units[unitId]) {
-          basePayload.units[unitId] = state.units[unitId];
-          console.log(`  Added original unit to payload: ${unitId}`, state.units[unitId]);
-        }
-      });
-      console.log("After filtering, basePayload.units:", Object.keys(basePayload.units));
-    } else {
-      console.log("First simulation - building initial payload");
-      // First simulation - build initial payload
-      basePayload = {
-        starting_state: {
-          food: state.startingState.food,
-          wood: state.startingState.wood,
-          gold: state.startingState.gold,
-          stone: state.startingState.stone,
-          villagers: state.startingState.villagers,
-          scout: state.startingState.scout,
-          tc: state.startingState.tc,
-        },
-        map_data: state.mapData || {},
-        units: {},
-        actions: {},
-        max_time: state.maxTime,
-      };
-      // Add initial units
-      state.originalUnitIds.forEach((unitId) => {
-        if (state.units[unitId]) {
-          basePayload.units[unitId] = state.units[unitId];
-          console.log(`  Added initial unit: ${unitId}`, state.units[unitId]);
-        }
-      });
-      console.log("Initial payload units:", Object.keys(basePayload.units));
-    }
+    // Always build payload from scratch with only starting units
+    // This ensures every simulation starts fresh, similar to pre-loaded build orders
+    console.log("Building payload with only starting units");
+    const basePayload = {
+      starting_state: {
+        food: state.startingState.food,
+        wood: state.startingState.wood,
+        gold: state.startingState.gold,
+        stone: state.startingState.stone,
+        villagers: state.startingState.villagers,
+        scout: state.startingState.scout,
+        tc: state.startingState.tc,
+      },
+      map_data: state.mapData || {},
+      units: {},
+      actions: {},
+      max_time: state.maxTime,
+    };
     
-    // Don't merge in units created during simulation - only use original
-    // starting units. Newly created units should only exist in the
-    // simulation result for display purposes, not as starting units for
-    // the next simulation run.
+    // Only include starting units based on starting_state, not units created during simulation
+    const vils = state.startingState.villagers;
+    for (let i = 1; i <= vils; i++) {
+      const id = `vil-${i}`;
+      if (state.units[id]) {
+        basePayload.units[id] = state.units[id];
+        console.log(`  Added starting unit: ${id}`, state.units[id]);
+      }
+    }
+    if (state.startingState.scout && state.units["scout-1"]) {
+      basePayload.units["scout-1"] = state.units["scout-1"];
+      console.log(`  Added starting unit: scout-1`, state.units["scout-1"]);
+    }
+    if (state.startingState.tc && state.units["tc-1"]) {
+      basePayload.units["tc-1"] = state.units["tc-1"];
+      console.log(`  Added starting unit: tc-1`, state.units["tc-1"]);
+    }
+    console.log("Payload units (starting only):", Object.keys(basePayload.units));
     
     // Convert steps to actions format for payload
     console.log("Converting steps to actions format");
@@ -990,24 +1091,6 @@
     // Always use current map_data
     basePayload.map_data = state.mapData || {};
     
-    // Preserve blank actions from previous simulation timeline
-    // Blank actions are simulation artifacts that should be preserved
-    if (state.simResult && state.simResult.units) {
-      console.log("Extracting previous timelines for blank actions");
-      basePayload.previous_timelines = {};
-      Object.keys(state.simResult.units).forEach((unitId) => {
-        const unit = state.simResult.units[unitId];
-        if (unit.timeline && unit.timeline.length > 0) {
-          // Extract blank actions from timeline
-          const blankActions = unit.timeline.filter(a => a.kind === "blank");
-          if (blankActions.length > 0) {
-            basePayload.previous_timelines[unitId] = blankActions;
-            console.log(`  Added blank actions for ${unitId}:`, blankActions);
-          }
-        }
-      });
-    }
-    
     console.log("=== Final payload ===");
     console.log("Payload units:", Object.keys(basePayload.units));
     console.log("Payload actions keys:", Object.keys(basePayload.actions));
@@ -1040,20 +1123,38 @@
       const data = await res.json();
       state.simResult = data;
       
+      // Reset state.units to only starting units, then merge units from simulation result
+      // This ensures we only show units that exist in the current simulation
+      state.units = {};
+      const vils = state.startingState.villagers;
+      for (let i = 1; i <= vils; i++) {
+        const id = `vil-${i}`;
+        state.units[id] = { type: "villager" };
+        if (!state.actions[id]) state.actions[id] = [];
+        if (!state.steps[id]) state.steps[id] = [];
+      }
+      if (state.startingState.scout) {
+        state.units["scout-1"] = { type: "scout" };
+        if (!state.actions["scout-1"]) state.actions["scout-1"] = [];
+        if (!state.steps["scout-1"]) state.steps["scout-1"] = [];
+      }
+      if (state.startingState.tc) {
+        state.units["tc-1"] = { type: "tc" };
+        if (!state.actions["tc-1"]) state.actions["tc-1"] = [];
+        if (!state.steps["tc-1"]) state.steps["tc-1"] = [];
+      }
+      
       // Merge units from simulation result into state.units
-      // This ensures newly created units (like produced villagers) appear in the timeline
+      // This ensures newly created units (like produced villagers, buildings) appear in the timeline
       if (data.units) {
         Object.keys(data.units).forEach((unitId) => {
-          if (!state.units[unitId]) {
-            // New unit created during simulation
-            state.units[unitId] = { type: data.units[unitId].type };
-            // Initialize actions and steps arrays
-            if (!state.actions[unitId]) {
-              state.actions[unitId] = [];
-            }
-            if (!state.steps[unitId]) {
-              state.steps[unitId] = [];
-            }
+          state.units[unitId] = { type: data.units[unitId].type };
+          // Initialize actions and steps arrays if needed
+          if (!state.actions[unitId]) {
+            state.actions[unitId] = [];
+          }
+          if (!state.steps[unitId]) {
+            state.steps[unitId] = [];
           }
         });
       }
@@ -1149,7 +1250,15 @@
     if (!container) return;
     container.innerHTML = "";
 
-    const unitsOrdered = Object.keys(state.units).sort((a, b) => {
+    // Include units that have steps but don't exist yet (for pending actions)
+    const allUnitIds = new Set(Object.keys(state.units));
+    Object.keys(state.steps).forEach(unitId => {
+      if (state.steps[unitId] && state.steps[unitId].length > 0) {
+        allUnitIds.add(unitId);
+      }
+    });
+
+    const unitsOrdered = Array.from(allUnitIds).sort((a, b) => {
       // TC always first
       if (a === "tc-1") return -1;
       if (b === "tc-1") return 1;
@@ -1203,6 +1312,19 @@
 
     unitsOrdered.forEach((id) => {
       const u = state.units[id];
+      // Infer type from ID if unit doesn't exist yet (for pending actions)
+      let unitType = u?.type;
+      if (!unitType) {
+        if (id.startsWith("vil-")) {
+          unitType = "villager";
+        } else if (id.startsWith("scout-")) {
+          unitType = "scout";
+        } else if (id.startsWith("tc-")) {
+          unitType = "tc";
+        } else {
+          unitType = "villager"; // Default fallback
+        }
+      }
       const row = document.createElement("div");
       row.setAttribute("data-unit-row", id);
       row.style.display = "grid";
@@ -1217,7 +1339,7 @@
       label.style.padding = "6px 10px";
       label.style.color = "#fff";
       label.style.fontSize = "13px";
-      label.textContent = prettyUnitName(id, u.type);
+      label.textContent = prettyUnitName(id, unitType);
       row.appendChild(label);
 
       const grid = document.createElement("div");

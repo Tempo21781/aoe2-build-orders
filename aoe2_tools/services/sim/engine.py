@@ -270,7 +270,7 @@ def complete_work(state: GameState, node: ResourceNode):
             from aoe2_tools.services.sim.io import _execute_action_from_step
             for step in state.unit_steps[new_id]:
                 if step["trigger"] == "on_creation":
-                    selected_action = select_action_from_step(step, state)
+                    selected_action = select_action_from_step(step, state, unit_id=new_id)
                     if selected_action:
                         # Start action after blank action ends
                         _execute_action_from_step(
@@ -383,7 +383,7 @@ def handle_depleted_resource(state: GameState, node: ResourceNode):
 
                 # Find next available action (will skip executed ones)
                 # Produce actions can be queued multiple times
-                selected_action = select_action_from_step(step, state)
+                selected_action = select_action_from_step(step, state, unit_id=unit.id)
                 if selected_action:
                     # Execute the next action
                     _execute_action_from_step(
@@ -761,6 +761,45 @@ def _apply_research(state: GameState, unit, action):
     if not _can_afford(state, cost):
         return
 
+    # Cancel any ongoing produce actions for this unit
+    # When research starts, production must stop
+    current_action = unit.current_action(state.time)
+    if current_action and current_action.kind == "produce":
+        # End the produce action
+        if current_action.end is None:
+            current_action.end = state.time
+        # Remove the work node if it exists
+        if current_action.target and current_action.target in state.resources:
+            work_node = state.resources[current_action.target]
+            # Remove worker from node
+            if unit.id in work_node.workers:
+                work_node.workers.remove(unit.id)
+            # Delete the work node (cancels production)
+            del state.resources[current_action.target]
+        # Mark action as completed
+        if current_action.action_id:
+            state.completed_actions.add(current_action.action_id)
+        # Mark in step if applicable
+        if current_action.step_id and unit.id in state.unit_steps:
+            for step in state.unit_steps[unit.id]:
+                if step["id"] == current_action.step_id:
+                    if "executed_actions" not in step:
+                        step["executed_actions"] = set()
+                    step["executed_actions"].add(current_action.action_id)
+                    break
+    
+    # Also check for any other produce actions that haven't started yet
+    # but are scheduled to start after this research
+    for future_action in unit.actions:
+        if (future_action.kind == "produce" and
+                future_action.start > state.time and
+                future_action.end is None):
+            # Cancel future produce actions by ending them immediately
+            # This prevents them from starting
+            future_action.end = state.time
+            if future_action.action_id:
+                state.completed_actions.add(future_action.action_id)
+
     _apply_cost(state, cost)
 
     work_id = f"research-{unit.id}-{state.time}"
@@ -888,7 +927,7 @@ def perform_special_actions(state: GameState):
                     from aoe2_tools.services.sim.io import (
                         _execute_action_from_step
                     )
-                    selected_action = select_action_from_step(step, state)
+                    selected_action = select_action_from_step(step, state, unit_id=unit.id)
                     if selected_action:
                         _execute_action_from_step(
                             unit, selected_action, step, state, state.time
@@ -1142,7 +1181,7 @@ def advance_timelines(state: GameState):
                         # Note: select_action_from_step already selects by
                         # priority (actions are sorted by priority in
                         # parse_steps)
-                        selected_action = select_action_from_step(step, state)
+                        selected_action = select_action_from_step(step, state, unit_id=unit.id)
                         if selected_action:
                             # Start next action right after current one ends
                             _execute_action_from_step(
@@ -1200,7 +1239,7 @@ def _check_priority_switch(state: GameState, unit, current_action):
         from aoe2_tools.services.sim.io import _execute_action_from_step
 
         # Check if a higher priority action is available
-        selected_action = select_action_from_step(step, state)
+        selected_action = select_action_from_step(step, state, unit_id=unit.id)
         if selected_action:
             selected_priority = selected_action.get("priority", 999)
             selected_instruction_id = selected_action.get("id")
@@ -1337,7 +1376,7 @@ def _check_active_steps_for_unit(state: GameState, unit):
 
         if is_active:
             # Try to select an action from this step
-            selected_action = select_action_from_step(step, state)
+            selected_action = select_action_from_step(step, state, unit_id=unit.id)
             if selected_action:
                 # Determine start time
                 current_time = state.time
@@ -1465,7 +1504,7 @@ def _check_step_triggers(
 
             # Re-check step for next available action
             # (will skip executed ones, but allow produce to queue)
-            selected_action = select_action_from_step(step, state)
+            selected_action = select_action_from_step(step, state, unit_id=unit.id)
             if selected_action:
                 current_time = state.time
                 if unit.actions:
@@ -1498,7 +1537,7 @@ def _check_step_triggers(
 
             if should_trigger:
                 # Select action from step based on priority
-                selected_action = select_action_from_step(step, state)
+                selected_action = select_action_from_step(step, state, unit_id=unit.id)
                 if selected_action:
                     # Find when to start the action
                     current_time = state.time

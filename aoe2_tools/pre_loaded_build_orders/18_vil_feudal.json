@@ -1,0 +1,553 @@
+{
+  "name": "18 Villager Feudal",
+  "sim_length": 500,
+  "map_name": "arabia",
+  "civ": "Generic",
+  "payload": {
+    "actions": {
+      "vil-1": [
+        {
+          "id": "step-1",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-1-action-1",
+              "action_type": "build",
+              "priority": 0,
+              "params": {
+                "building_type": "House",
+                "target": "House-1"
+              },
+              "target": "House-1"
+            },
+            {
+              "id": "vil-1-action-2",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-1-action-3",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-2": [
+        {
+          "id": "step-2",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-2-action-4",
+              "action_type": "build",
+              "priority": 0,
+              "params": {
+                "building_type": "House",
+                "target": "House-2"
+              },
+              "target": "House-2"
+            },
+            {
+              "id": "vil-2-action-5",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-2-action-6",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-3": [
+        {
+          "id": "step-3",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-3-action-7",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-3-action-8",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "scout-1": [
+        {
+          "id": "step-5",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "scout-1-action-10",
+              "action_type": "scout",
+              "priority": 0,
+              "params": {}
+            }
+          ]
+        }
+      ],
+      "tc-1": [
+        {
+          "id": "step-4",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "tc-1-action-39",
+              "action_type": "research",
+              "priority": 0,
+              "params": {
+                "tech": "Feudal"
+              }
+            },
+            {
+              "id": "tc-1-action-9",
+              "action_type": "produce",
+              "priority": 1,
+              "params": {
+                "unit_type": "Villager"
+              }
+            }
+          ]
+        }
+      ],
+      "vil-4": [
+        {
+          "id": "step-6",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-4-action-11",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-4-action-12",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-5": [
+        {
+          "id": "step-7",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-5-action-13",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-5-action-14",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-6": [
+        {
+          "id": "step-8",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-6-action-15",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-6-action-16",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-7": [
+        {
+          "id": "step-9",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-7-action-17",
+              "action_type": "build",
+              "priority": 0,
+              "params": {
+                "building_type": "LumberCamp",
+                "target": "LumberCamp-1"
+              },
+              "target": "LumberCamp-1"
+            },
+            {
+              "id": "vil-7-action-18",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "wood"
+              },
+              "target": "wood-1"
+            }
+          ]
+        }
+      ],
+      "vil-8": [
+        {
+          "id": "step-10",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-8-action-19",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "wood"
+              },
+              "target": "wood-1"
+            }
+          ]
+        }
+      ],
+      "vil-9": [
+        {
+          "id": "step-11",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-9-action-24",
+              "action_type": "lure_boar",
+              "priority": 0,
+              "params": {},
+              "target": "boar-1"
+            },
+            {
+              "id": "vil-9-action-25",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-9-action-26",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-10": [
+        {
+          "id": "step-12",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-10-action-22",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-10-action-23",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-11": [
+        {
+          "id": "step-13",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-11-action-27",
+              "action_type": "build",
+              "priority": 0,
+              "params": {
+                "building_type": "House",
+                "target": "House-3"
+              },
+              "target": "House-3"
+            },
+            {
+              "id": "vil-11-action-33",
+              "action_type": "build",
+              "priority": 1,
+              "params": {
+                "building_type": "Mill",
+                "target": "Mill-1"
+              },
+              "target": "Mill-1"
+            },
+            {
+              "id": "vil-11-action-34",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "berries"
+              },
+              "target": "berries-1"
+            }
+          ]
+        }
+      ],
+      "vil-12": [
+        {
+          "id": "step-14",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-12-action-30",
+              "action_type": "lure_boar",
+              "priority": 0,
+              "params": {},
+              "target": "boar-2"
+            },
+            {
+              "id": "vil-12-action-31",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-12-action-32",
+              "action_type": "gather",
+              "priority": 2,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-13": [
+        {
+          "id": "step-15",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-13-action-35",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-13-action-36",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-14": [
+        {
+          "id": "step-16",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-14-action-37",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-14-action-38",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-15": [
+        {
+          "id": "step-17",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-15-action-40",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-15-action-41",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-16": [
+        {
+          "id": "step-18",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-16-action-42",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-16-action-43",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-17": [
+        {
+          "id": "step-19",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-17-action-44",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-17-action-45",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ],
+      "vil-18": [
+        {
+          "id": "step-20",
+          "trigger": "on_creation",
+          "actions": [
+            {
+              "id": "vil-18-action-46",
+              "action_type": "gather",
+              "priority": 0,
+              "params": {
+                "resource": "hunt"
+              },
+              "target": "hunt-1"
+            },
+            {
+              "id": "vil-18-action-47",
+              "action_type": "gather",
+              "priority": 1,
+              "params": {
+                "resource": "sheep"
+              },
+              "target": "sheep-1"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

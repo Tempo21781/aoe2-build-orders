@@ -1,6 +1,8 @@
 """
 Build order routes
 """
+import json
+from pathlib import Path
 from flask import Blueprint, render_template, jsonify, request
 from aoe2_tools.services.build_orders import (
     BuildOrderService,
@@ -20,7 +22,33 @@ build_orders_bp = Blueprint(
 def list_build_orders():
     civs = get_civs() or []
     maps = get_available_maps()
-    return render_template("build_orders.html", civs=civs, maps=maps)
+
+    # Load pre-loaded build orders
+    build_orders = []
+    build_orders_dir = (
+        Path(__file__).parent.parent / "pre_loaded_build_orders"
+    )
+    if build_orders_dir.exists():
+        for json_file in build_orders_dir.glob("*.json"):
+            try:
+                with open(json_file, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    build_orders.append({
+                        "id": json_file.stem,
+                        "name": data.get("name", json_file.stem),
+                    })
+            except Exception:
+                # Skip invalid files
+                continue
+        # Sort by name
+        build_orders.sort(key=lambda x: x["name"])
+
+    return render_template(
+        "build_orders.html",
+        civs=civs,
+        maps=maps,
+        build_orders=build_orders
+    )
 
 
 build_order_service = BuildOrderService()
@@ -340,3 +368,45 @@ def api_available_actions():
         return jsonify({"actions": actions})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
+@build_orders_bp.route("/api/pre-loaded/list")
+def api_pre_loaded_list():
+    """List all available pre-loaded build orders."""
+    build_orders_dir = Path(__file__).parent.parent / "pre_loaded_build_orders"
+    if not build_orders_dir.exists():
+        return jsonify([])
+
+    build_orders = []
+    for json_file in build_orders_dir.glob("*.json"):
+        try:
+            with open(json_file, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                build_orders.append({
+                    "id": json_file.stem,  # filename without .json
+                    "name": data.get("name", json_file.stem),
+                })
+        except Exception:
+            # Skip invalid files
+            continue
+
+    # Sort by name
+    build_orders.sort(key=lambda x: x["name"])
+    return jsonify(build_orders)
+
+
+@build_orders_bp.route("/api/pre-loaded/<build_order_id>")
+def api_pre_loaded_get(build_order_id):
+    """Get a specific pre-loaded build order by ID."""
+    build_orders_dir = Path(__file__).parent.parent / "pre_loaded_build_orders"
+    json_file = build_orders_dir / f"{build_order_id}.json"
+
+    if not json_file.exists():
+        return jsonify({"error": "Build order not found"}), 404
+
+    try:
+        with open(json_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": f"Error loading build order: {str(e)}"}), 500

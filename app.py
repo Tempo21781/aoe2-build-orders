@@ -11,7 +11,10 @@ load_dotenv()
 
 def create_app():
     """Application factory pattern"""
-    app = Flask(__name__)
+    from pathlib import Path
+    # Explicitly set template folder to ensure it works on all platforms
+    template_dir = Path(__file__).parent / 'templates'
+    app = Flask(__name__, template_folder=str(template_dir))
 
     # Configuration
     app.config['SECRET_KEY'] = os.getenv(

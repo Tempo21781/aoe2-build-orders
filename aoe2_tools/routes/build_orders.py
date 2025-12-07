@@ -14,7 +14,7 @@ from aoe2_tools.services.data_loader import (
 )
 
 build_orders_bp = Blueprint(
-    "build_orders", __name__, url_prefix="/build-orders"
+    "build_orders", __name__, url_prefix="/tools/build-orders"
 )
 
 
@@ -44,7 +44,7 @@ def list_build_orders():
         build_orders.sort(key=lambda x: x["name"])
 
     return render_template(
-        "build_orders.html",
+        "tools/build_orders.html",
         civs=civs,
         maps=maps,
         build_orders=build_orders

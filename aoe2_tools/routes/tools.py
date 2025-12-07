@@ -163,7 +163,7 @@ def wood_calc():
 def build_order_helper():
     """Build order helper"""
     data = get_main_data()
-    return render_template('tools/build-order-helper.html', data=data)
+    return render_template('tools/build-orders.html', data=data)
 
 
 # API endpoints for JSON data

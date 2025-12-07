@@ -1,7 +1,7 @@
 // static/js/build_orders_v2.js
 
 (function () {
-  const apiUrl = "/build-orders/simulate";
+  const apiUrl = "/tools/build-orders/simulate";
 
   const state = {
     maxTime: 180,
@@ -62,7 +62,7 @@
       const loadMap = async () => {
         const mapName = mapSelect.value;
         try {
-          const response = await fetch(`/build-orders/api/map/${mapName}`);
+          const response = await fetch(`/tools/build-orders/api/map/${mapName}`);
           if (response.ok) {
             state.mapData = await response.json();
             console.log("Loaded map data:", state.mapData);
@@ -87,7 +87,7 @@
     if (buildOrderSelect) {
       const loadBuildOrders = async () => {
         try {
-          const response = await fetch("/build-orders/api/pre-loaded/list");
+          const response = await fetch("/tools/build-orders/api/pre-loaded/list");
           if (response.ok) {
             const buildOrders = await response.json();
             // Clear existing options except "Clean Start"
@@ -117,7 +117,7 @@
         }
 
         try {
-          const response = await fetch(`/build-orders/api/pre-loaded/${buildOrderId}`);
+          const response = await fetch(`/tools/build-orders/api/pre-loaded/${buildOrderId}`);
           if (response.ok) {
             const buildOrder = await response.json();
             const payload = buildOrder.payload || {};
@@ -146,7 +146,7 @@
                   mapSelect.value = buildOrder.map_name;
                 }
                 try {
-                  const mapResponse = await fetch(`/build-orders/api/map/${buildOrder.map_name}`);
+                  const mapResponse = await fetch(`/tools/build-orders/api/map/${buildOrder.map_name}`);
                   if (mapResponse.ok) {
                     state.mapData = await mapResponse.json();
                     console.log("Loaded map data:", state.mapData);
@@ -346,7 +346,7 @@
 
     // Fetch available actions from API (what this unit can do)
     try {
-      const response = await fetch("/build-orders/api/available-actions", {
+      const response = await fetch("/tools/build-orders/api/available-actions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

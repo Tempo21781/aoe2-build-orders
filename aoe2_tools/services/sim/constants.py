@@ -31,10 +31,12 @@ LURE = {
     "Deer": {
         "work": 40,
         "worker": "Scout",
+        "icon": "/static/img/hunter.webp",
     },
     "Boar": {
         "work": 30,
         "worker": "Villager",
+        "icon": "/static/img/boar.webp",
     },
 }
 
@@ -44,30 +46,35 @@ BUILDINGS = {
         "cost": {"wood": 30},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": "/static/img/house.webp",
     },
     "LumberCamp": {
         "work": 35,
         "cost": {"wood": 100},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": '/static/img/lumber camp.webp',
     },
     "Mill": {
         "work": 35,
         "cost": {"wood": 100},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": '/static/img/mill.webp',
     },
     "Dock": {
         "work": 35,
         "cost": {"wood": 150},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": '/static/img/dock.webp',
     },
     "Barracks": {
         "work": 30,
         "cost": {"wood": 125},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": '/static/img/barracks.webp',
     },
     "ArcheryRange": {
         "work": 50,
@@ -77,6 +84,7 @@ BUILDINGS = {
             "techs": ["Feudal"]
         },
         "worker": "Villager",
+        "icon": '/static/img/archery range.webp',
     },
     "Stable": {
         "work": 50,
@@ -86,24 +94,28 @@ BUILDINGS = {
             "techs": ["Feudal"]
         },
         "worker": "Villager",
+        "icon": '/static/img/stable.webp',
     },
     "Blacksmith": {
         "work": 40,
         "cost": {"wood": 150},
         "prerequisite": {"buildings": None, "techs": ["Feudal"]},
         "worker": "Villager",
+        "icon": '/static/img/blacksmith.webp',
     },
     "MiningCamp": {
         "work": 35,
         "cost": {"wood": 100},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
+        "icon": '/static/img/mining camp.webp',
     },
     "Market": {
         "work": 60,
         "cost": {"wood": 175},
         "prerequisite": {"buildings": None, "techs": ["Feudal"]},
         "worker": "Villager",
+        "icon": '/static/img/market.webp',
     },
     "Farm": {
         "work": 1,
@@ -113,6 +125,7 @@ BUILDINGS = {
             "techs": None
         },
         "worker": "Villager",
+        "icon": '/static/img/farm.webp',
     },
 }
 
@@ -122,6 +135,7 @@ UNITS = {
         "cost": {"food": 50},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "TownCenter",
+        "icon": '/static/img/villager.webp',
     },
     "Militia": {
         "time": 21,
@@ -131,6 +145,7 @@ UNITS = {
             "techs": None
         },
         "worker": "Barracks",
+        "icon": '/static/img/militia.webp',
     },
     "Spearman": {
         "time": 22,
@@ -140,6 +155,7 @@ UNITS = {
             "techs": ["Feudal"]
         },
         "worker": "Barracks",
+        "icon": '/static/img/spearman.webp',
     },
     "Archer": {
         "time": 35,
@@ -149,6 +165,7 @@ UNITS = {
             "techs": ["Feudal"]
         },
         "worker": "ArcheryRange",
+        "icon": '/static/img/archer.webp',
     },
     "Scout": {
         "time": 30,
@@ -158,6 +175,7 @@ UNITS = {
             "techs": ["Feudal"]
         },
         "worker": "Stable",
+        "icon": '/static/img/scout cavalry.webp',
     },
 }
 
@@ -167,12 +185,14 @@ TECHS = {
         "cost": {"gold": 50},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "TownCenter",
+        "icon": '/static/img/loom.webp',
     },
     "Wheelbarrow": {
         "time": 75,
         "cost": {"food": 175, "wood": 50},
         "prerequisite": {"buildings": None, "techs": ["Feudal"]},
         "worker": "TownCenter",
+        "icon": '/static/img/wheelbarrow.webp',
     },
     "DoubleBitAxe": {
         "time": 25,
@@ -182,6 +202,7 @@ TECHS = {
             "techs": ["Feudal"]
         },
         "worker": "LumberCamp",
+        "icon": '/static/img/double-bit axe.webp',
     },
     "HorseCollar": {
         "time": 30,
@@ -191,6 +212,7 @@ TECHS = {
             "techs": ["Feudal"]
         },
         "worker": "Mill",
+        "icon": '/static/img/horse collar.webp',
     },
     "Feudal": {
         "time": 130,
@@ -205,6 +227,7 @@ TECHS = {
             "techs": None
         },
         "worker": "TownCenter",
+        "icon": '/static/img/feudal age.webp',
     },
     "Castle": {
         "time": 160,
@@ -219,6 +242,7 @@ TECHS = {
             "techs": ["Feudal"]
         },
         "worker": "TownCenter",
+        "icon": '/static/img/castle age.webp',
     },
 }
 

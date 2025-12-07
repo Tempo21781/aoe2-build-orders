@@ -709,6 +709,79 @@
     renderStepsModal(unitId, container);
   }
 
+  function getActionIcon(actionDef, unitType) {
+    // Get icon path for an action based on its type and unit type
+    const kind = actionDef.kind;
+    const params = actionDef.params || {};
+    
+    // Gather action icons
+    if (kind === "gather") {
+      const resource = params.resource;
+      if (resource === "berries") return "/img/forager.webp";
+      if (resource === "sheep") return "/img/shepherd.webp";
+      if (resource === "hunt") return "/img/hunter.webp";
+      if (resource === "wood") return "/img/lumberjack.webp";
+      if (resource === "stone") return "/img/stone miner.webp";
+      if (resource === "gold") return "/img/gold miner.webp";
+      return "/img/villager.webp"; // default
+    }
+    
+    // Lure actions
+    if (kind === "lure_boar") {
+      return "/img/boar.webp";
+    }
+    
+    if (kind === "lure_deer") {
+      return "/img/hunter.webp";
+    }
+    
+    // Build action icons - map building types to their icon filenames
+    if (kind === "build" && params.building_type) {
+      const buildingIconMap = {
+        "House": "house.webp",
+        "LumberCamp": "lumber camp.webp",
+        "Mill": "mill.webp",
+        "Dock": "dock.webp",
+        "Barracks": "barracks.webp",
+        "ArcheryRange": "archery range.webp",
+        "Stable": "stable.webp",
+        "Blacksmith": "blacksmith.webp",
+        "MiningCamp": "mining camp.webp",
+        "Market": "market.webp",
+        "Farm": "farm.webp"
+      };
+      const iconFile = buildingIconMap[params.building_type] || `${params.building_type.toLowerCase()}.webp`;
+      return `/img/${iconFile}`;
+    }
+    
+    // Produce action icons
+    if (kind === "produce" && params.unit_type) {
+      const unitName = params.unit_type.toLowerCase();
+      return `/img/${unitName}.webp`;
+    }
+    
+    // Research action icons
+    if (kind === "research" && params.tech) {
+      const techIconMap = {
+        "Loom": "loom.webp",
+        "Wheelbarrow": "wheelbarrow.webp",
+        "DoubleBitAxe": "double-bit axe.webp",
+        "HorseCollar": "horse collar.webp",
+        "Feudal": "feudal age.webp",
+        "Castle": "castle age.webp"
+      };
+      const iconFile = techIconMap[params.tech] || `${params.tech.toLowerCase().replace(/([A-Z])/g, ' $1').trim()}.webp`;
+      return `/img/${iconFile}`;
+    }
+    
+    // Scout action icon
+    if (kind === "scout") {
+      return "/img/scout cavalry.webp";
+    }
+    
+    return "/img/villager.webp"; // default fallback
+  }
+
   function renderActionPalette(actions, container, unitId) {
     container.innerHTML = "";
     
@@ -717,21 +790,305 @@
       return;
     }
     
-    actions.forEach(actionDef => {
-      const btn = document.createElement("button");
-      btn.textContent = actionDef.label;
-      btn.style.cssText = "padding:6px 10px; background:#444; color:#fff; border:1px solid #666; border-radius:3px; cursor:pointer; font-size:11px;";
-      btn.onclick = () => {
-        // Convert API response format to internal format
-        const internalAction = {
-          kind: actionDef.kind,
-          params: actionDef.params || {},
-          label: actionDef.label
-        };
-        addActionToStep(unitId, internalAction);
-      };
-      container.appendChild(btn);
+    const unit = state.units[unitId];
+    const unitType = unit?.type || "";
+    
+    // For villagers, organize into Gather and Build categories
+    if (unitType === "villager") {
+      // Separate actions into gather and build
+      const gatherActions = [];
+      const buildActions = [];
+      
+      actions.forEach(actionDef => {
+        if (actionDef.kind === "gather" || actionDef.kind === "lure_boar" || actionDef.kind === "lure_deer") {
+          gatherActions.push(actionDef);
+        } else if (actionDef.kind === "build") {
+          buildActions.push(actionDef);
+        }
+      });
+      
+      // Render Gather section
+      if (gatherActions.length > 0) {
+        const gatherSection = document.createElement("div");
+        gatherSection.style.marginBottom = "15px";
+        
+        const gatherLabel = document.createElement("div");
+        gatherLabel.textContent = "Gather";
+        gatherLabel.style.cssText = "font-size:12px; font-weight:bold; margin-bottom:8px; color:#fff;";
+        gatherSection.appendChild(gatherLabel);
+        
+        const gatherContainer = document.createElement("div");
+        gatherContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+        
+        gatherActions.forEach(actionDef => {
+          const btn = createActionButton(actionDef, unitId, unitType);
+          gatherContainer.appendChild(btn);
+        });
+        
+        gatherSection.appendChild(gatherContainer);
+        container.appendChild(gatherSection);
+      }
+      
+      // Render Build - New section
+      if (buildActions.length > 0) {
+        const buildSection = document.createElement("div");
+        buildSection.style.marginBottom = "15px";
+        
+        const buildLabel = document.createElement("div");
+        buildLabel.textContent = "Build - New";
+        buildLabel.style.cssText = "font-size:12px; font-weight:bold; margin-bottom:8px; color:#fff;";
+        buildSection.appendChild(buildLabel);
+        
+        const buildContainer = document.createElement("div");
+        buildContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+        
+        buildActions.forEach(actionDef => {
+          const btn = createActionButton(actionDef, unitId, unitType);
+          buildContainer.appendChild(btn);
+        });
+        
+        buildSection.appendChild(buildContainer);
+        container.appendChild(buildSection);
+      }
+      
+      // Render Build - Join section (build actions from other villagers)
+      const joinBuildActions = getJoinBuildActions(unitId);
+      if (joinBuildActions.length > 0) {
+        const joinSection = document.createElement("div");
+        
+        const joinLabel = document.createElement("div");
+        joinLabel.textContent = "Build - Join";
+        joinLabel.style.cssText = "font-size:12px; font-weight:bold; margin-bottom:8px; color:#fff;";
+        joinSection.appendChild(joinLabel);
+        
+        const joinContainer = document.createElement("div");
+        joinContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+        
+        joinBuildActions.forEach(joinAction => {
+          const btn = createJoinBuildButton(joinAction, unitId);
+          joinContainer.appendChild(btn);
+        });
+        
+        joinSection.appendChild(joinContainer);
+        container.appendChild(joinSection);
+      }
+    } else {
+      // For TC and Scout, render all actions in one row
+      const actionsContainer = document.createElement("div");
+      actionsContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+      
+      actions.forEach(actionDef => {
+        const btn = createActionButton(actionDef, unitId, unitType);
+        actionsContainer.appendChild(btn);
+      });
+      
+      container.appendChild(actionsContainer);
+    }
+  }
+
+  function getJoinBuildActions(currentUnitId) {
+    // Extract build actions from other villagers that can be joined
+    const joinActions = [];
+    
+    // Check all units' steps
+    Object.keys(state.steps).forEach(otherUnitId => {
+      // Skip the current unit
+      if (otherUnitId === currentUnitId) return;
+      
+      // Only check villagers
+      const otherUnit = state.units[otherUnitId];
+      if (!otherUnit || otherUnit.type !== "villager") return;
+      
+      // Check all steps for this unit
+      const steps = state.steps[otherUnitId] || [];
+      steps.forEach(step => {
+        // Check all actions in this step
+        (step.actions || []).forEach(action => {
+          if (action.action_type === "build" && action.params?.building_type && action.target) {
+            // Found a build action with a target - add it to join actions
+            joinActions.push({
+              building_type: action.params.building_type,
+              target: action.target,
+              from_unit: otherUnitId,
+              label: `Join ${action.params.building_type} (${action.target})`
+            });
+          }
+        });
+      });
     });
+    
+    // Also check simulation result for active build actions
+    if (state.simResult && state.simResult.units) {
+      Object.keys(state.simResult.units).forEach(otherUnitId => {
+        if (otherUnitId === currentUnitId) return;
+        
+        const otherUnit = state.simResult.units[otherUnitId];
+        if (!otherUnit || otherUnit.type !== "villager") return;
+        
+        if (otherUnit.timeline) {
+          otherUnit.timeline.forEach(action => {
+            if (action.kind === "build" && action.data?.building_type && action.target) {
+              // Check if this build action is currently active or upcoming
+              const now = state.simResult?.time?.[state.simResult.time.length - 1] || 0;
+              const isActive = action.start <= now && (action.end === null || action.end > now);
+              
+              if (isActive) {
+                // Check if we already have this in joinActions
+                const exists = joinActions.some(ja => 
+                  ja.target === action.target && ja.building_type === action.data.building_type
+                );
+                
+                if (!exists) {
+                  joinActions.push({
+                    building_type: action.data.building_type,
+                    target: action.target,
+                    from_unit: otherUnitId,
+                    label: `Join ${action.data.building_type} (${action.target})`
+                  });
+                }
+              }
+            }
+          });
+        }
+      });
+    }
+    
+    return joinActions;
+  }
+
+  function createJoinBuildButton(joinAction, unitId) {
+    const btn = document.createElement("button");
+    btn.style.cssText = "position:relative; display:flex; align-items:center; justify-content:center; width:96px; height:96px; padding:12px; background:#444; color:#fff; border:1px solid #666; border-radius:6px; cursor:pointer; transition:all 0.2s;";
+    
+    // Create custom tooltip
+    const tooltip = document.createElement("div");
+    tooltip.textContent = joinAction.label;
+    tooltip.style.cssText = "position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:8px; padding:6px 10px; background:#222; color:#fff; border:1px solid #555; border-radius:4px; font-size:11px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity 0.2s; z-index:1000;";
+    
+    // Add arrow to tooltip
+    const arrow = document.createElement("div");
+    arrow.style.cssText = "position:absolute; top:100%; left:50%; transform:translateX(-50%); width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid #222;";
+    tooltip.appendChild(arrow);
+    
+    btn.appendChild(tooltip);
+    
+    btn.onmouseenter = () => {
+      btn.style.background = "#555";
+      btn.style.borderColor = "#777";
+      tooltip.style.opacity = "1";
+    };
+    btn.onmouseleave = () => {
+      btn.style.background = "#444";
+      btn.style.borderColor = "#666";
+      tooltip.style.opacity = "0";
+    };
+    
+    // Add icon - use building icon
+    const icon = document.createElement("img");
+    const buildingIconMap = {
+      "House": "house.webp",
+      "LumberCamp": "lumber camp.webp",
+      "Mill": "mill.webp",
+      "Dock": "dock.webp",
+      "Barracks": "barracks.webp",
+      "ArcheryRange": "archery range.webp",
+      "Stable": "stable.webp",
+      "Blacksmith": "blacksmith.webp",
+      "MiningCamp": "mining camp.webp",
+      "Market": "market.webp",
+      "Farm": "farm.webp"
+    };
+    const iconFile = buildingIconMap[joinAction.building_type] || `${joinAction.building_type.toLowerCase()}.webp`;
+    icon.src = `/img/${iconFile}`;
+    icon.style.cssText = "width:64px; height:64px; object-fit:contain;";
+    icon.onerror = () => {
+      icon.style.display = "none";
+      btn.textContent = joinAction.building_type.charAt(0).toUpperCase();
+      btn.style.fontSize = "32px";
+      btn.style.fontWeight = "bold";
+    };
+    btn.appendChild(icon);
+    
+    btn.onclick = () => {
+      // Create a join build action with the same target
+      if (!state.steps[unitId] || state.steps[unitId].length === 0) {
+        addStep(unitId, document.getElementById("actions-modal-steps-container"));
+      }
+      
+      const lastStep = state.steps[unitId][state.steps[unitId].length - 1];
+      const priority = lastStep.actions.length;
+      
+      const action = {
+        id: `${unitId}-action-${state.nextActionId++}`,
+        action_type: "build",
+        priority: priority,
+        params: {
+          building_type: joinAction.building_type,
+          target: joinAction.target
+        },
+        target: joinAction.target
+      };
+      
+      lastStep.actions.push(action);
+      
+      const container = document.getElementById("actions-modal-steps-container");
+      if (container) renderStepsModal(unitId, container);
+    };
+    
+    return btn;
+  }
+
+  function createActionButton(actionDef, unitId, unitType) {
+    const btn = document.createElement("button");
+    btn.style.cssText = "position:relative; display:flex; align-items:center; justify-content:center; width:96px; height:96px; padding:12px; background:#444; color:#fff; border:1px solid #666; border-radius:6px; cursor:pointer; transition:all 0.2s;";
+    
+    // Create custom tooltip
+    const tooltip = document.createElement("div");
+    tooltip.textContent = actionDef.label;
+    tooltip.style.cssText = "position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:8px; padding:6px 10px; background:#222; color:#fff; border:1px solid #555; border-radius:4px; font-size:11px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity 0.2s; z-index:1000;";
+    
+    // Add arrow to tooltip
+    const arrow = document.createElement("div");
+    arrow.style.cssText = "position:absolute; top:100%; left:50%; transform:translateX(-50%); width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid #222;";
+    tooltip.appendChild(arrow);
+    
+    btn.appendChild(tooltip);
+    
+    btn.onmouseenter = () => {
+      btn.style.background = "#555";
+      btn.style.borderColor = "#777";
+      tooltip.style.opacity = "1";
+    };
+    btn.onmouseleave = () => {
+      btn.style.background = "#444";
+      btn.style.borderColor = "#666";
+      tooltip.style.opacity = "0";
+    };
+    
+    // Add icon
+    const icon = document.createElement("img");
+    icon.src = getActionIcon(actionDef, unitType);
+    icon.style.cssText = "width:64px; height:64px; object-fit:contain;";
+    icon.onerror = () => {
+      // Show fallback text if icon fails to load
+      icon.style.display = "none";
+      btn.textContent = actionDef.label.charAt(0).toUpperCase();
+      btn.style.fontSize = "32px";
+      btn.style.fontWeight = "bold";
+    };
+    btn.appendChild(icon);
+    
+    btn.onclick = () => {
+      // Convert API response format to internal format
+      const internalAction = {
+        kind: actionDef.kind,
+        params: actionDef.params || {},
+        label: actionDef.label
+      };
+      addActionToStep(unitId, internalAction);
+    };
+    
+    return btn;
   }
 
   function addActionToStep(unitId, actionDef) {
@@ -1336,10 +1693,23 @@
         : "rgba(0,0,0,0.6)";
 
       const label = document.createElement("div");
-      label.style.padding = "6px 10px";
-      label.style.color = "#fff";
-      label.style.fontSize = "13px";
-      label.textContent = prettyUnitName(id, unitType);
+      label.style.cssText = "padding:6px 10px; color:#fff; font-size:13px; display:flex; align-items:center; gap:6px;";
+      
+      // Add icon
+      const icon = document.createElement("img");
+      icon.src = getUnitIcon(id, unitType);
+      icon.style.cssText = "width:13px; height:13px; object-fit:contain; flex-shrink:0;";
+      icon.onerror = () => {
+        // Hide icon if it fails to load
+        icon.style.display = "none";
+      };
+      label.appendChild(icon);
+      
+      // Add text
+      const text = document.createElement("span");
+      text.textContent = prettyUnitName(id, unitType);
+      label.appendChild(text);
+      
       row.appendChild(label);
 
       const grid = document.createElement("div");
@@ -1372,6 +1742,40 @@
     });
 
     attachRowClickHandlers();
+  }
+
+  function getUnitIcon(id, type) {
+    // Get icon path for a unit based on its ID and type
+    if (id.startsWith("vil-")) {
+      return "/img/villager.webp";
+    }
+    if (id === "tc-1" || type === "tc") {
+      return "/img/town center.webp";
+    }
+    if (id === "scout-1" || type === "scout") {
+      return "/img/scout cavalry.webp";
+    }
+    // For buildings, try to infer from ID (e.g., "LumberCamp-1" -> "lumber camp.webp")
+    if (id.includes("-")) {
+      const buildingType = id.split("-")[0];
+      // Map building types to their icon filenames (handling spaces)
+      const buildingIconMap = {
+        "House": "house.webp",
+        "LumberCamp": "lumber camp.webp",
+        "Mill": "mill.webp",
+        "Dock": "dock.webp",
+        "Barracks": "barracks.webp",
+        "ArcheryRange": "archery range.webp",
+        "Stable": "stable.webp",
+        "Blacksmith": "blacksmith.webp",
+        "MiningCamp": "mining camp.webp",
+        "Market": "market.webp",
+        "Farm": "farm.webp"
+      };
+      const iconFile = buildingIconMap[buildingType] || `${buildingType.toLowerCase()}.webp`;
+      return `/img/${iconFile}`;
+    }
+    return "/img/villager.webp"; // default fallback
   }
 
   function prettyUnitName(id, type) {

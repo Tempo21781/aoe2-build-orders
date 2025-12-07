@@ -787,7 +787,7 @@ def _apply_research(state: GameState, unit, action):
                         step["executed_actions"] = set()
                     step["executed_actions"].add(current_action.action_id)
                     break
-    
+
     # Also check for any other produce actions that haven't started yet
     # but are scheduled to start after this research
     for future_action in unit.actions:
@@ -834,49 +834,100 @@ def _apply_build(state: GameState, unit, action):
         return
     cost = data.get("cost", {})
 
-    # If cost was already paid during action selection, skip cost deduction
-    if not action.data.get("_cost_paid"):
-        if not _can_afford(state, cost):
-            return
-        _apply_cost(state, cost)
-
     # Store original target building ID before overwriting
     original_target = action.target
     if original_target:
         action.data["_target_building_id"] = original_target
 
-    # Generate unique work_id using action start time and action_id
-    # This ensures each build action gets its own work node,
-    # even if multiple units build the same building type
-    # Use action.start instead of state.time to handle actions that
-    # start in the future (e.g., second action in timeline)
-    if action.action_id:
-        work_id = f"build-{btype}-{unit.id}-{action.start}-{action.action_id}"
-    else:
-        work_id = f"build-{btype}-{unit.id}-{action.start}"
-    print(f"Creating building work node: {work_id} for {unit.id} "
-          f"building {btype}, target: {original_target}, "
-          f"action.start={action.start}, state.time={state.time}")
-    node = create_build_work_node(work_id, btype)
-    node.item = btype
-    # Store target building ID in work node for completion
+    # Check if a work node already exists for this target building
+    # (multiple villagers can join the same build task)
+    existing_node = None
     if original_target:
-        node.subtype = original_target  # Reuse subtype field for target ID
-        print(f"  Stored target ID in subtype: {original_target}")
-    # Adjust remaining time if work node is created after action started
-    # (e.g., if action started at time 25 but work node created at time 26)
-    if action.start < state.time:
-        elapsed = state.time - action.start
-        node.remaining = max(0, node.remaining - elapsed)
-        print(f"  Building work node created late, adjusting remaining: "
-              f"{node.remaining + elapsed:.2f} -> {node.remaining:.2f}")
-    node.add_worker(unit.id)
-    state.add_resource_node(node)
-    # Set target to work_id for assignment logic
-    # Original target is stored in action.data["_target_building_id"]
-    action.target = work_id
-    action.data["_work_created"] = True
-    print(f"  Building work node created, remaining: {node.remaining:.2f}")
+        # Search for existing building work node with the same target
+        for node_id, node in state.resources.items():
+            if (node.type == "building_work" and
+                    node.item == btype and
+                    node.subtype == original_target):
+                existing_node = node
+                break
+
+    if existing_node:
+        # Join existing build task - no cost, reduced work rate
+        # If cost was already paid during action selection, refund it
+        # (since joining an existing build shouldn't cost resources)
+        if action.data.get("_cost_paid"):
+            # Refund the cost
+            state.food += cost.get("food", 0)
+            state.wood += cost.get("wood", 0)
+            state.gold += cost.get("gold", 0)
+            state.stone += cost.get("stone", 0)
+            action.data["_cost_paid"] = False
+
+        # Add worker to existing node
+        existing_node.add_worker(unit.id)
+
+        # Calculate when the building will complete based on remaining work
+        # and current work rate (with the new worker)
+        work_rate = existing_node.total_work_rate()
+        remaining_work = existing_node.remaining
+        if work_rate > 0:
+            time_to_complete = remaining_work / work_rate
+            new_end_time = state.time + time_to_complete
+            # Set action end time to when building will complete
+            action.end = new_end_time
+
+            # Also adjust end times for all other villagers working
+            # on this build
+            for other_unit in state.units.values():
+                for other_action in other_unit.actions:
+                    if (other_action.kind == "build" and
+                            other_action.target == existing_node.id and
+                            other_action.end is not None and
+                            other_action.end > new_end_time):
+                        # This villager is also working on the same build
+                        # Adjust their end time to match new completion time
+                        other_action.end = new_end_time
+        else:
+            # Fallback: use full duration if work rate is 0
+            action.end = action.start + data.get("work", 25)
+
+        # Set target to existing work_id for assignment logic
+        action.target = existing_node.id
+        action.data["_work_created"] = True
+    else:
+        # Create new build task - pay cost and create new work node
+        # If cost was already paid during action selection, skip cost deduction
+        if not action.data.get("_cost_paid"):
+            if not _can_afford(state, cost):
+                return
+            _apply_cost(state, cost)
+
+        # Generate unique work_id using action start time and action_id
+        # This ensures each build action gets its own work node,
+        # even if multiple units build the same building type
+        # Use action.start instead of state.time to handle actions that
+        # start in the future (e.g., second action in timeline)
+        if action.action_id:
+            work_id = (f"build-{btype}-{unit.id}-{action.start}-"
+                       f"{action.action_id}")
+        else:
+            work_id = f"build-{btype}-{unit.id}-{action.start}"
+        node = create_build_work_node(work_id, btype)
+        node.item = btype
+        # Store target building ID in work node for completion
+        if original_target:
+            node.subtype = original_target  # Reuse subtype field for target ID
+        # Adjust remaining time if work node is created after action started
+        # (e.g., if action started at time 25 but work node created at time 26)
+        if action.start < state.time:
+            elapsed = state.time - action.start
+            node.remaining = max(0, node.remaining - elapsed)
+        node.add_worker(unit.id)
+        state.add_resource_node(node)
+        # Set target to work_id for assignment logic
+        # Original target is stored in action.data["_target_building_id"]
+        action.target = work_id
+        action.data["_work_created"] = True
 
 
 def perform_special_actions(state: GameState):

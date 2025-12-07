@@ -829,12 +829,13 @@
         container.appendChild(gatherSection);
       }
       
-      // Render Build section
+      // Render Build - New section
       if (buildActions.length > 0) {
         const buildSection = document.createElement("div");
+        buildSection.style.marginBottom = "15px";
         
         const buildLabel = document.createElement("div");
-        buildLabel.textContent = "Build";
+        buildLabel.textContent = "Build - New";
         buildLabel.style.cssText = "font-size:12px; font-weight:bold; margin-bottom:8px; color:#fff;";
         buildSection.appendChild(buildLabel);
         
@@ -849,6 +850,28 @@
         buildSection.appendChild(buildContainer);
         container.appendChild(buildSection);
       }
+      
+      // Render Build - Join section (build actions from other villagers)
+      const joinBuildActions = getJoinBuildActions(unitId);
+      if (joinBuildActions.length > 0) {
+        const joinSection = document.createElement("div");
+        
+        const joinLabel = document.createElement("div");
+        joinLabel.textContent = "Build - Join";
+        joinLabel.style.cssText = "font-size:12px; font-weight:bold; margin-bottom:8px; color:#fff;";
+        joinSection.appendChild(joinLabel);
+        
+        const joinContainer = document.createElement("div");
+        joinContainer.style.cssText = "display:flex; flex-wrap:wrap; gap:8px;";
+        
+        joinBuildActions.forEach(joinAction => {
+          const btn = createJoinBuildButton(joinAction, unitId);
+          joinContainer.appendChild(btn);
+        });
+        
+        joinSection.appendChild(joinContainer);
+        container.appendChild(joinSection);
+      }
     } else {
       // For TC and Scout, render all actions in one row
       const actionsContainer = document.createElement("div");
@@ -861,6 +884,158 @@
       
       container.appendChild(actionsContainer);
     }
+  }
+
+  function getJoinBuildActions(currentUnitId) {
+    // Extract build actions from other villagers that can be joined
+    const joinActions = [];
+    
+    // Check all units' steps
+    Object.keys(state.steps).forEach(otherUnitId => {
+      // Skip the current unit
+      if (otherUnitId === currentUnitId) return;
+      
+      // Only check villagers
+      const otherUnit = state.units[otherUnitId];
+      if (!otherUnit || otherUnit.type !== "villager") return;
+      
+      // Check all steps for this unit
+      const steps = state.steps[otherUnitId] || [];
+      steps.forEach(step => {
+        // Check all actions in this step
+        (step.actions || []).forEach(action => {
+          if (action.action_type === "build" && action.params?.building_type && action.target) {
+            // Found a build action with a target - add it to join actions
+            joinActions.push({
+              building_type: action.params.building_type,
+              target: action.target,
+              from_unit: otherUnitId,
+              label: `Join ${action.params.building_type} (${action.target})`
+            });
+          }
+        });
+      });
+    });
+    
+    // Also check simulation result for active build actions
+    if (state.simResult && state.simResult.units) {
+      Object.keys(state.simResult.units).forEach(otherUnitId => {
+        if (otherUnitId === currentUnitId) return;
+        
+        const otherUnit = state.simResult.units[otherUnitId];
+        if (!otherUnit || otherUnit.type !== "villager") return;
+        
+        if (otherUnit.timeline) {
+          otherUnit.timeline.forEach(action => {
+            if (action.kind === "build" && action.data?.building_type && action.target) {
+              // Check if this build action is currently active or upcoming
+              const now = state.simResult?.time?.[state.simResult.time.length - 1] || 0;
+              const isActive = action.start <= now && (action.end === null || action.end > now);
+              
+              if (isActive) {
+                // Check if we already have this in joinActions
+                const exists = joinActions.some(ja => 
+                  ja.target === action.target && ja.building_type === action.data.building_type
+                );
+                
+                if (!exists) {
+                  joinActions.push({
+                    building_type: action.data.building_type,
+                    target: action.target,
+                    from_unit: otherUnitId,
+                    label: `Join ${action.data.building_type} (${action.target})`
+                  });
+                }
+              }
+            }
+          });
+        }
+      });
+    }
+    
+    return joinActions;
+  }
+
+  function createJoinBuildButton(joinAction, unitId) {
+    const btn = document.createElement("button");
+    btn.style.cssText = "position:relative; display:flex; align-items:center; justify-content:center; width:96px; height:96px; padding:12px; background:#444; color:#fff; border:1px solid #666; border-radius:6px; cursor:pointer; transition:all 0.2s;";
+    
+    // Create custom tooltip
+    const tooltip = document.createElement("div");
+    tooltip.textContent = joinAction.label;
+    tooltip.style.cssText = "position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:8px; padding:6px 10px; background:#222; color:#fff; border:1px solid #555; border-radius:4px; font-size:11px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity 0.2s; z-index:1000;";
+    
+    // Add arrow to tooltip
+    const arrow = document.createElement("div");
+    arrow.style.cssText = "position:absolute; top:100%; left:50%; transform:translateX(-50%); width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:5px solid #222;";
+    tooltip.appendChild(arrow);
+    
+    btn.appendChild(tooltip);
+    
+    btn.onmouseenter = () => {
+      btn.style.background = "#555";
+      btn.style.borderColor = "#777";
+      tooltip.style.opacity = "1";
+    };
+    btn.onmouseleave = () => {
+      btn.style.background = "#444";
+      btn.style.borderColor = "#666";
+      tooltip.style.opacity = "0";
+    };
+    
+    // Add icon - use building icon
+    const icon = document.createElement("img");
+    const buildingIconMap = {
+      "House": "house.webp",
+      "LumberCamp": "lumber camp.webp",
+      "Mill": "mill.webp",
+      "Dock": "dock.webp",
+      "Barracks": "barracks.webp",
+      "ArcheryRange": "archery range.webp",
+      "Stable": "stable.webp",
+      "Blacksmith": "blacksmith.webp",
+      "MiningCamp": "mining camp.webp",
+      "Market": "market.webp",
+      "Farm": "farm.webp"
+    };
+    const iconFile = buildingIconMap[joinAction.building_type] || `${joinAction.building_type.toLowerCase()}.webp`;
+    icon.src = `/img/${iconFile}`;
+    icon.style.cssText = "width:64px; height:64px; object-fit:contain;";
+    icon.onerror = () => {
+      icon.style.display = "none";
+      btn.textContent = joinAction.building_type.charAt(0).toUpperCase();
+      btn.style.fontSize = "32px";
+      btn.style.fontWeight = "bold";
+    };
+    btn.appendChild(icon);
+    
+    btn.onclick = () => {
+      // Create a join build action with the same target
+      if (!state.steps[unitId] || state.steps[unitId].length === 0) {
+        addStep(unitId, document.getElementById("actions-modal-steps-container"));
+      }
+      
+      const lastStep = state.steps[unitId][state.steps[unitId].length - 1];
+      const priority = lastStep.actions.length;
+      
+      const action = {
+        id: `${unitId}-action-${state.nextActionId++}`,
+        action_type: "build",
+        priority: priority,
+        params: {
+          building_type: joinAction.building_type,
+          target: joinAction.target
+        },
+        target: joinAction.target
+      };
+      
+      lastStep.actions.push(action);
+      
+      const container = document.getElementById("actions-modal-steps-container");
+      if (container) renderStepsModal(unitId, container);
+    };
+    
+    return btn;
   }
 
   function createActionButton(actionDef, unitId, unitType) {

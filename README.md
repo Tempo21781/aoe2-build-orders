@@ -48,7 +48,7 @@ pyproject.toml     # Poetry configuration
 
 ```bash
 # Install dependencies
-poetry install
+poetry install --no-root
 
 # Run the Flask app
 poetry run python app.py

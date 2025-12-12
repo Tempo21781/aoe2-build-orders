@@ -26,6 +26,7 @@
   };
 
   let resourceChart = null;
+  let populationChart = null;
 
   const CELL_SECONDS = 2; // each grid cell = N seconds for display
 
@@ -161,6 +162,9 @@
               }
               
               // Reset to default units first
+              // Note: Don't create units from startingUnits metadata - 
+              // the backend will handle initial units from create_default_state()
+              // and the simulation result will include the correct units
               initDefaultUnits();
 
               // Apply actions from build order
@@ -238,10 +242,10 @@
       state.originalUnitIds.add("scout-1");
     }
     if (state.startingState.tc) {
-      state.units["tc-1"] = { type: "tc" };
-      state.actions["tc-1"] = [];
-      state.steps["tc-1"] = [];
-      state.originalUnitIds.add("tc-1");
+      state.units["TC-1"] = { type: "TownCenter" };
+      state.actions["TC-1"] = [];
+      state.steps["TC-1"] = [];
+      state.originalUnitIds.add("TC-1");
     }
   }
 
@@ -723,6 +727,7 @@
       if (resource === "wood") return "/img/lumberjack.webp";
       if (resource === "stone") return "/img/stone miner.webp";
       if (resource === "gold") return "/img/gold miner.webp";
+      if (resource === "farm") return "/img/farm.webp";
       return "/img/villager.webp"; // default
     }
     
@@ -1267,6 +1272,7 @@
         { kind: "gather", params: { resource: "wood" }, label: "Gather Wood" },
         { kind: "gather", params: { resource: "gold" }, label: "Gather Gold" },
         { kind: "gather", params: { resource: "stone" }, label: "Gather Stone" },
+        // { kind: "gather", params: { resource: "farm" }, label: "Gather Farm" },
         { kind: "build", params: { building_type: "House" }, label: "Build House" },
         { kind: "build", params: { building_type: "Mill" }, label: "Build Mill" },
         { kind: "build", params: { building_type: "LumberCamp" }, label: "Build Lumber Camp" },
@@ -1395,9 +1401,9 @@
       basePayload.units["scout-1"] = state.units["scout-1"];
       console.log(`  Added starting unit: scout-1`, state.units["scout-1"]);
     }
-    if (state.startingState.tc && state.units["tc-1"]) {
-      basePayload.units["tc-1"] = state.units["tc-1"];
-      console.log(`  Added starting unit: tc-1`, state.units["tc-1"]);
+    if (state.startingState.tc && state.units["TC-1"]) {
+      basePayload.units["TC-1"] = state.units["TC-1"];
+      console.log(`  Added starting unit: TC-1`, state.units["TC-1"]);
     }
     console.log("Payload units (starting only):", Object.keys(basePayload.units));
     
@@ -1496,14 +1502,19 @@
         if (!state.steps["scout-1"]) state.steps["scout-1"] = [];
       }
       if (state.startingState.tc) {
-        state.units["tc-1"] = { type: "tc" };
-        if (!state.actions["tc-1"]) state.actions["tc-1"] = [];
-        if (!state.steps["tc-1"]) state.steps["tc-1"] = [];
+        state.units["TC-1"] = { type: "TownCenter" };
+        if (!state.actions["TC-1"]) state.actions["TC-1"] = [];
+        if (!state.steps["TC-1"]) state.steps["TC-1"] = [];
       }
       
       // Merge units from simulation result into state.units
       // This ensures newly created units (like produced villagers, buildings) appear in the timeline
+      // IMPORTANT: Replace state.units with units from simulation result to avoid duplicates
+      // The simulation result has the authoritative list of units (including TC-1 from backend)
       if (data.units) {
+        // Clear existing units and use only units from simulation result
+        // This prevents duplicates (e.g., TC-1 from initDefaultUnits + TC-1 from simulation)
+        state.units = {};
         Object.keys(data.units).forEach((unitId) => {
           state.units[unitId] = { type: data.units[unitId].type };
           // Initialize actions and steps arrays if needed
@@ -1617,8 +1628,8 @@
 
     const unitsOrdered = Array.from(allUnitIds).sort((a, b) => {
       // TC always first
-      if (a === "tc-1") return -1;
-      if (b === "tc-1") return 1;
+      if (a === "TC-1") return -1;
+      if (b === "TC-1") return 1;
       // Scout always second
       if (a === "scout-1") return -1;
       if (b === "scout-1") return 1;
@@ -1749,7 +1760,7 @@
     if (id.startsWith("vil-")) {
       return "/img/villager.webp";
     }
-    if (id === "tc-1" || type === "tc") {
+    if (id === "TC-1" || type === "TownCenter" || type === "tc") {
       return "/img/town center.webp";
     }
     if (id === "scout-1" || type === "scout") {
@@ -1783,7 +1794,7 @@
       const num = id.split("-")[1];
       return `Vil ${num}`;
     }
-    if (id === "tc-1") return "TC";
+    if (id === "TC-1") return "TC";
     if (id === "scout-1") return "Scout";
     return id;
   }
@@ -1840,7 +1851,7 @@
     if (!res) return;
 
     const time = res.time || [];
-       const food = res.resources?.food || [];
+    const food = res.resources?.food || [];
     const wood = res.resources?.wood || [];
     const gold = res.resources?.gold || [];
     const stone = res.resources?.stone || [];
@@ -1854,6 +1865,10 @@
     if (resourceChart) {
       resourceChart.destroy();
       resourceChart = null;
+    }
+    if (populationChart) {
+      populationChart.destroy();
+      populationChart = null;
     }
 
     resourceChart = new Chart(canvas, {
@@ -1877,10 +1892,64 @@
       },
     });
 
+    // Render population chart
+    renderPopulationChart();
+
     // After chart renders, re-render timeline to match time scale
     setTimeout(() => {
       renderTimelineGrid();
     }, 100);
+  }
+
+  function renderPopulationChart() {
+    const res = state.simResult;
+    if (!res) return;
+
+    const time = res.time || [];
+    const population = res.resources?.population || [];
+    const populationCap = res.resources?.populationCap || [];
+
+    const canvas = document.getElementById("population-chart");
+    if (!canvas) return;
+
+    if (populationChart) {
+      populationChart.destroy();
+      populationChart = null;
+    }
+
+    populationChart = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels: time,
+        datasets: [
+          { 
+            label: "Population (Used)", 
+            data: population, 
+            fill: false,
+            borderColor: "rgb(255, 99, 132)",
+            backgroundColor: "rgba(255, 99, 132, 0.2)",
+          },
+          { 
+            label: "Population Cap", 
+            data: populationCap, 
+            fill: false,
+            borderColor: "rgb(54, 162, 235)",
+            backgroundColor: "rgba(54, 162, 235, 0.2)",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { title: { display: true, text: "Time (s)" } },
+          y: { 
+            title: { display: true, text: "Population" },
+            beginAtZero: true,
+          },
+        },
+      },
+    });
   }
 
   document.addEventListener("DOMContentLoaded", init);

@@ -84,6 +84,7 @@ class Villager(Unit):
             allowed_actions={
                 "idle",
                 "walk",
+                "walking",
                 "gather",
                 "build",
                 "lure_boar",
@@ -113,5 +114,5 @@ class Building(Unit):
         super().__init__(
             id=id,
             type=building_type,  # e.g. "tc", "barracks", "archery_range"
-            allowed_actions={"idle", "produce", "research"},
+            allowed_actions={"idle", "produce", "research", "build", "blank"},
         )

@@ -17,6 +17,7 @@ from aoe2_tools.services.sim.engine import simulate
 from aoe2_tools.services.sim.constants import (
     BUILDINGS, UNITS, TECHS, LURE
 )
+from aoe2_tools.services.sim.engine import _get_walking_time
 
 
 def _execute_action_from_step(
@@ -75,6 +76,72 @@ def _execute_action_from_step(
     # Track action ID
     state.action_ids[action_id] = unit.id
 
+    # For gather actions, check if we need to add a walking action first
+    if kind == "gather":
+        # Get the resource type from the target node or params
+        resource_type = None
+        if target and target in state.resources:
+            node = state.resources[target]
+            resource_type = node.type
+        elif params.get("resource"):
+            # Fallback to resource from params
+            resource_type = params.get("resource")
+            # Map "hunt" resource to "hunt" node type for walking time
+            if resource_type == "hunt":
+                resource_type = "hunt"
+            elif resource_type == "deer":
+                resource_type = "hunt"
+
+        if resource_type:
+            # Normalize hunt/boar/deer to "hunt" for walking time lookup
+            if resource_type in ("boar", "deer"):
+                resource_type = "hunt"
+
+            # Find the previous action to determine if it's a resource type
+            # change
+            previous_resource_type = None
+            if unit.actions:
+                # Get the last action that has ended or is ending
+                for prev_action in reversed(unit.actions):
+                    if prev_action.end is None or prev_action.end <= current_time:
+                        if prev_action.kind == "gather":
+                            # Try to get resource type from previous node
+                            if prev_action.target and prev_action.target in state.resources:
+                                prev_node = state.resources[prev_action.target]
+                                previous_resource_type = prev_node.type
+                            # Fallback to resource from action data
+                            elif prev_action.data and prev_action.data.get("resource"):
+                                previous_resource_type = prev_action.data.get("resource")
+                                if previous_resource_type == "deer":
+                                    previous_resource_type = "hunt"
+                            # Normalize hunt/boar/deer to "hunt"
+                            if previous_resource_type in ("boar", "deer"):
+                                previous_resource_type = "hunt"
+                        break
+
+            # If we're changing resource types (or starting from non-gather),
+            # add a walking action
+            if previous_resource_type is None or previous_resource_type != resource_type:
+                walking_time = _get_walking_time(previous_resource_type,
+                                               resource_type)
+                if walking_time > 0:
+                    # Create walking action
+                    walking_action = Action(
+                        kind="walking",
+                        start=current_time,
+                        end=current_time + walking_time,
+                        target=target,
+                        data={"resource": params.get("resource", resource_type)},
+                        action_id=f"{unit.id}-walking-{state.next_action_id}",
+                        step_id=step.get("id"),
+                    )
+                    state.next_action_id += 1
+                    state.action_ids[walking_action.action_id] = unit.id
+                    unit.add_action(walking_action)
+
+                    # Adjust the gather action start time
+                    action.start = current_time + walking_time
+
     # Add to unit
     unit.add_action(action)
 
@@ -88,6 +155,11 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
 
     state = create_default_state(map_data)
     state = apply_starting_overrides(state, starting_state)
+    
+    # Calculate initial population from existing buildings
+    # (after units are loaded from payload, we'll recalculate)
+    # But first, reset to 0 and recalculate based on actual buildings
+    state.population = 0
 
     # Check if payload includes previous timeline (for preserving blank actions)
     previous_timelines = payload.get("previous_timelines", {})
@@ -98,11 +170,24 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
             u = Villager(id=uid)
         elif utype == "scout":
             u = Scout(id=uid)
-        elif utype == "tc":
-            u = Building(id=uid, building_type="tc")
+        elif utype == "tc" or utype == "TownCenter":
+            # Handle both "tc" (legacy) and "TownCenter" (new)
+            # Always use TC-1 as the ID for the Town Center
+            # If payload has different ID (tc, tc-1, TC, etc.), use TC-1
+            # If TC-1 already exists (from create_default_state), skip creating duplicate
+            if "TC-1" in state.units:
+                # TC-1 already exists, skip this unit from payload
+                continue
+            # Normalize to TC-1
+            if uid != "TC-1":
+                uid = "TC-1"
+            u = Building(id=uid, building_type="TownCenter")
         else:
             u = Building(id=uid, building_type=utype)
-        state.add_unit(u)
+        
+        # Only add if it doesn't already exist
+        if uid not in state.units:
+            state.add_unit(u)
         
         # Restore blank actions from previous timeline if available
         # Blank actions are simulation artifacts that should be preserved
@@ -146,8 +231,13 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
                 continue
             elif uid.startswith("scout-"):
                 u = Scout(id=uid)
-            elif uid.startswith("tc-"):
-                u = Building(id=uid, building_type="tc")
+            elif uid.startswith("tc-") or uid.startswith("TC-"):
+                # Convert tc-1 to TC-1, tc-2 to TC-2, etc.
+                if uid.startswith("tc-"):
+                    parts = uid.split("-")
+                    if len(parts) == 2:
+                        uid = f"TC-{parts[1]}"
+                u = Building(id=uid, building_type="TownCenter")
             else:
                 # Try to infer building type from ID (e.g., "House-1" -> "House")
                 parts = uid.split("-")
@@ -174,9 +264,28 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
                     for a in actions:
                         unit.add_action(a)
 
+    # Calculate initial population from existing buildings
+    # (TownCenter and House provide population)
+    from aoe2_tools.services.sim.constants import BUILDINGS, UNITS
+    for unit in state.units.values():
+        if unit.type in BUILDINGS:
+            population_bonus = BUILDINGS[unit.type].get("population", 0)
+            if population_bonus > 0:
+                state.population += population_bonus
+    
+    # Subtract population used by existing units
+    # (units consume population when they're created)
+    for unit in state.units.values():
+        unit_type_key = unit.type.capitalize()
+        if unit_type_key in UNITS:
+            unit_cost = UNITS[unit_type_key].get("cost", {})
+            population_cost = unit_cost.get("population", 0)
+            if population_cost > 0:
+                state.population -= population_cost
+    
     # Process "on_creation" triggers for all units, tracking pending costs
     # This ensures resource checks account for all simultaneous builds
-    pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+    pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0, "population": 0}
     for uid in state.units.keys():
         if uid not in state.unit_steps:
             continue
@@ -238,6 +347,8 @@ def serialize_simulation_result(state: GameState) -> Dict[str, Any]:
             "wood": state.wood_series,
             "gold": state.gold_series,
             "stone": state.stone_series,
+            "population": state.population_used_series,
+            "populationCap": state.population_cap_series,
         },
         "age": state.age,
         "units": out_units,

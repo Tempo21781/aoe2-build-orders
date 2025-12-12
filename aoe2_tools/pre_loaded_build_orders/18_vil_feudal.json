@@ -127,13 +127,13 @@
           ]
         }
       ],
-      "tc-1": [
+      "TC-1": [
         {
           "id": "step-4",
           "trigger": "on_creation",
           "actions": [
             {
-              "id": "tc-1-action-39",
+              "id": "TC-1-action-39",
               "action_type": "research",
               "priority": 0,
               "params": {
@@ -141,12 +141,12 @@
               }
             },
             {
-              "id": "tc-1-action-9",
               "action_type": "produce",
-              "priority": 1,
+              "id": "TC-1-action-1",
               "params": {
                 "unit_type": "Villager"
-              }
+              },
+              "priority": 0
             }
           ]
         }

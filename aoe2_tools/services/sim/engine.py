@@ -14,6 +14,7 @@ from aoe2_tools.services.sim.constants import (
     BUILDINGS,
     UNITS,
     TECHS,
+    WALKING_TIME,
 )
 
 
@@ -28,6 +29,9 @@ def _can_afford(state: GameState, cost: dict) -> bool:
         return False
     if cost.get("stone", 0) > state.stone:
         return False
+    # Population works like other resources - check if we have enough
+    if cost.get("population", 0) > state.population:
+        return False
     return True
 
 
@@ -38,6 +42,8 @@ def _apply_cost(state: GameState, cost: dict):
     state.wood -= cost.get("wood", 0)
     state.gold -= cost.get("gold", 0)
     state.stone -= cost.get("stone", 0)
+    # Population works like other resources - consumed when units are created
+    state.population -= cost.get("population", 0)
 
 
 def assign_units_to_nodes(state: GameState):
@@ -151,6 +157,8 @@ def complete_building(state: GameState, node: ResourceNode):
         # complete, don't create a new one
         print(f"  Target building {target_id} already exists, "
               f"skipping creation")
+        # Note: Population should already be accounted for in initial state
+        # if building exists from payload
         pass
     else:
         # Create new building
@@ -160,11 +168,19 @@ def complete_building(state: GameState, node: ResourceNode):
             print(f"  Using specified target ID: {new_id}")
         else:
             # Generate ID based on count
-            count = len([
-                u for u in state.units.values()
-                if u.type == building_type
-            ])
-            new_id = f"{building_type}-{count + 1}"
+            # Special handling for TownCenter - use "TC" prefix
+            if building_type == "TownCenter":
+                count = len([
+                    u for u in state.units.values()
+                    if u.type == "TownCenter"
+                ])
+                new_id = f"TC-{count + 1}"
+            else:
+                count = len([
+                    u for u in state.units.values()
+                    if u.type == building_type
+                ])
+                new_id = f"{building_type}-{count + 1}"
             print(f"  Generated new ID: {new_id} "
                   f"(count: {count})")
 
@@ -172,8 +188,86 @@ def complete_building(state: GameState, node: ResourceNode):
         if new_id not in state.units:
             print(f"  Creating building: {new_id} of type {building_type}")
             b = Building(id=new_id, building_type=building_type)
+            
+            # Find the build action that created this work node to get timing
+            build_start = 0
+            build_end = state.time
+            for unit in state.units.values():
+                for action in unit.actions:
+                    if (action.kind == "build" and
+                            action.target == node.id and
+                            action.end is not None):
+                        # Found the build action that created this work node
+                        build_start = action.start
+                        build_end = action.end
+                        break
+                if build_end == state.time and build_start > 0:
+                    break
+            
+            # Create building timeline: blank -> build -> (existing actions)
+            from aoe2_tools.services.sim.actions import Action
+            
+            # Add blank action from 0 to build start
+            if build_start > 0:
+                blank_action = Action(
+                    kind="blank",
+                    start=0,
+                    end=build_start,
+                    target=None,
+                    data={},
+                )
+                b.add_action(blank_action)
+            
+            # Add build action during building time
+            build_action = Action(
+                kind="build",
+                start=build_start,
+                end=build_end,
+                target=new_id,
+                data={"building_type": building_type},
+            )
+            b.add_action(build_action)
+            
+            # If building has steps/actions from payload, they will be added
+            # after the build completes. Check if building has pending actions
+            # and adjust their start times to be after build_end
+            if new_id in state.pending_actions:
+                # Building has actions from payload - they'll be processed
+                # after it's added to state. We'll need to adjust their times
+                # in the step system or when they're executed.
+                pass
+            
             state.add_unit(b)
-            print(f"  Building {new_id} added to state")
+            
+            # If building has steps, process them and adjust action start times
+            if new_id in state.unit_steps:
+                # Building has steps - actions will be executed via step system
+                # They should start after build_end, which will be handled
+                # when actions are selected from steps
+                pass
+            
+            # If building already has actions (from payload), adjust their
+            # start times to be after build_end
+            for action in b.actions:
+                if action.kind != "build" and action.kind != "blank":
+                    # Adjust action to start after build completes
+                    if action.start < build_end:
+                        action.start = build_end
+                        # Recalculate end time if it's a finite action
+                        if action.end is not None and action.start != action.end:
+                            duration = action.end - action.start
+                            action.end = action.start + duration
+            
+            # Update population when TownCenter or House is completed
+            if building_type in ("TownCenter", "House"):
+                population_bonus = BUILDINGS.get(building_type, {}).get("population", 0)
+                if population_bonus > 0:
+                    state.population += population_bonus
+                    print(f"  Population increased by {population_bonus} "
+                          f"(now {state.population})")
+            
+            print(f"  Building {new_id} added to state with timeline "
+                  f"(blank: 0-{build_start}, build: {build_start}-{build_end})")
         else:
             print(f"  Building {new_id} already exists, skipping creation")
 
@@ -299,6 +393,44 @@ def complete_work(state: GameState, node: ResourceNode):
         del state.resources[node.id]
 
 
+def _get_walking_time(previous_resource_type, next_resource_type: str) -> int:
+    """Get walking time based on previous and next resource types.
+
+    Args:
+        previous_resource_type: The resource type the villager was gathering
+                                (None if coming from idle/other action)
+        next_resource_type: The resource type the villager is moving to
+
+    Returns:
+        Walking time in seconds
+    """
+    # Normalize resource types
+    # Map node types to resource types for walking time lookup
+    resource_map = {
+        "wood": "wood",
+        "gold": "gold",
+        "stone": "stone",
+        "berries": "berries",
+        "hunt": "hunt",
+        "boar": "hunt",  # Boar uses hunt walking time
+        "deer": "hunt",  # Deer uses hunt walking time
+        "sheep": "sheep",
+        "farm": "farm",
+    }
+
+    next_resource = resource_map.get(next_resource_type, "wood")
+    if next_resource not in WALKING_TIME:
+        return 1  # Default to 1 second if not found
+
+    # If previous resource is None or different type, use "start" time
+    # If same resource type, use "transition" time
+    if (previous_resource_type is None or
+            resource_map.get(previous_resource_type) != next_resource):
+        return WALKING_TIME[next_resource]["start"]
+    else:
+        return WALKING_TIME[next_resource]["transition"]
+
+
 def handle_depleted_resource(state: GameState, node: ResourceNode):
     """When a resource node is depleted, transition villagers to next node.
 
@@ -420,20 +552,23 @@ def handle_depleted_resource(state: GameState, node: ResourceNode):
                 # Use "deer" for hunt nodes in gather actions
                 resource_type = "deer"
 
-            # Add idle action for 1 second, then gather
-            idle_action = Action(
-                kind="idle",
+            # Get walking time (transition since same resource type)
+            walking_time = _get_walking_time(node.type, next_node.type)
+
+            # Add walking action, then gather
+            walking_action = Action(
+                kind="walking",
                 start=state.time,
-                end=state.time + 1,
-                target=None,
-                data={},
+                end=state.time + walking_time,
+                target=next_node.id,
+                data={"resource": resource_type},
             )
-            unit.add_action(idle_action)
+            unit.add_action(walking_action)
 
             # Add new gather action for next node
             gather_action = Action(
                 kind="gather",
-                start=state.time + 1,
+                start=state.time + walking_time,
                 end=None,
                 target=next_node.id,
                 data={"resource": resource_type},
@@ -1385,12 +1520,13 @@ def _check_active_steps_for_unit(state: GameState, unit):
             # "on_creation" steps are always active (continuously check)
             # But only if we haven't already started actions from this step
             # Check if any existing action is from this step
-            # (blank actions don't have step_id, so they don't count)
+            # (blank and build actions don't have step_id, so they don't count)
             has_action_from_step = False
             if unit.actions:
                 for action in unit.actions:
-                    # Skip blank actions - they don't count as step actions
-                    if action.kind == "blank":
+                    # Skip blank and build actions - they don't count as step
+                    # actions (build is part of building creation, not step logic)
+                    if action.kind in ("blank", "build"):
                         continue
                     if action.step_id == step["id"]:
                         has_action_from_step = True
@@ -1403,8 +1539,8 @@ def _check_active_steps_for_unit(state: GameState, unit):
                 # Check if the last action from this step has ended
                 last_action_from_step = None
                 for action in reversed(unit.actions):
-                    # Skip blank actions when looking for step actions
-                    if action.kind == "blank":
+                    # Skip blank and build actions when looking for step actions
+                    if action.kind in ("blank", "build"):
                         continue
                     if action.step_id == step["id"]:
                         last_action_from_step = action

@@ -26,6 +26,7 @@ class GameState:
     wood: float = 200
     gold: float = 100
     stone: float = 200
+    population: float = 0
 
     age: str = "Dark"
 
@@ -52,6 +53,9 @@ class GameState:
     wood_series: List[float] = field(default_factory=list)
     gold_series: List[float] = field(default_factory=list)
     stone_series: List[float] = field(default_factory=list)
+    population_series: List[float] = field(default_factory=list)
+    population_used_series: List[float] = field(default_factory=list)
+    population_cap_series: List[float] = field(default_factory=list)
 
     def add_unit(self, unit: Unit):
         self.units[unit.id] = unit
@@ -65,6 +69,46 @@ class GameState:
         self.wood_series.append(self.wood)
         self.gold_series.append(self.gold)
         self.stone_series.append(self.stone)
+        self.population_series.append(self.population)
+        # Calculate population used by counting units that consume population
+        # This is more accurate than calculating from cap - available, and
+        # correctly accounts for starting units
+        from aoe2_tools.services.sim.constants import UNITS
+        population_used = 0
+        for unit in self.units.values():
+            # Normalize unit type to match UNITS dictionary keys
+            # (unit types are lowercase, but UNITS keys are capitalized)
+            unit_type_key = unit.type.capitalize()
+            if unit_type_key in UNITS:
+                unit_cost = UNITS[unit_type_key].get("cost", {})
+                population_used += unit_cost.get("population", 0)
+
+        self.population_used_series.append(population_used)
+
+        # Calculate population cap: 5 × (number of completed TCs + Houses)
+        # A building is "completed" if it exists and is not being built
+        from aoe2_tools.services.sim.constants import BUILDINGS
+        completed_pop_buildings = 0
+        for unit in self.units.values():
+            if unit.type in BUILDINGS:
+                building_data = BUILDINGS[unit.type]
+                if building_data.get("population", 0) > 0:
+                    # Check if building is completed (not being built)
+                    # A building is being built if it has a "build" action
+                    # that hasn't ended
+                    is_building = False
+                    for action in unit.actions:
+                        if action.kind == "build":
+                            # If build action has no end or hasn't ended yet,
+                            # it's being built
+                            if action.end is None or action.end > self.time:
+                                is_building = True
+                                break
+                    if not is_building:
+                        completed_pop_buildings += 1
+
+        population_cap = 5 * completed_pop_buildings
+        self.population_cap_series.append(population_cap)
 
 
 # -----------------------------
@@ -81,8 +125,19 @@ def create_default_state(map_data: Optional[dict] = None) -> GameState:
     scout = Scout(id="scout-1")
     state.add_unit(scout)
 
-    tc = Building(id="tc-1", building_type="tc")
+    tc = Building(id="TC-1", building_type="TownCenter")
     state.add_unit(tc)
+    # Initialize population: TownCenter provides 5 population cap
+    # Subtract population used by initial units (3 vils + 1 scout = 4)
+    from aoe2_tools.services.sim.constants import UNITS
+    initial_population_used = 0
+    for unit in state.units.values():
+        unit_type_key = unit.type.capitalize()
+        if unit_type_key in UNITS:
+            unit_cost = UNITS[unit_type_key].get("cost", {})
+            initial_population_used += unit_cost.get("population", 0)
+    # Available population = cap - used
+    state.population = 5 - initial_population_used
 
     # Initialize resource nodes from map data
     if map_data and "resources" in map_data:
@@ -229,11 +284,15 @@ def apply_starting_overrides(state: GameState, overrides: dict):
                 del state.units["scout-1"]
     if overrides.get("tc") is not None:
         if overrides["tc"]:
-            if "tc-1" not in state.units:
-                tc = Building(id="tc-1", building_type="tc")
+            if "TC-1" not in state.units:
+                tc = Building(id="TC-1", building_type="TownCenter")
                 state.add_unit(tc)
+                # Update population if TC is added
+                state.population += 5
         else:
-            if "tc-1" in state.units:
-                del state.units["tc-1"]
+            if "TC-1" in state.units:
+                del state.units["TC-1"]
+                # Update population if TC is removed
+                state.population = max(0, state.population - 5)
 
     return state

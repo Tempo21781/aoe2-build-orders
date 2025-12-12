@@ -7,6 +7,7 @@ from typing import Optional, Dict, Any, List
 ACTION_KINDS = {
     "idle",
     "walk",
+    "walking",
     "gather",
     "build",
     "produce",
@@ -210,38 +211,85 @@ def select_action_from_step(
                 # Continue to next action in the step
                 continue
 
+            # Check if a work node already exists for this target building
+            # (multiple villagers can join the same build task)
+            # If one exists, we'll join it instead of creating a new one
+            existing_work_node = None
+            if target and building_type:
+                for node_id, node in state.resources.items():
+                    if (node.type == "building_work" and
+                            node.item == building_type and
+                            node.subtype == target):
+                        existing_work_node = node
+                        break
+
+            # Also check for pending build actions from other units
+            # that target the same building (actions created but not yet
+            # executed). If found, we'll join that build instead of creating
+            # a new one
+            pending_build_action = None
+            if not existing_work_node and target and building_type:
+                for other_unit in state.units.values():
+                    if other_unit.id == unit_id:
+                        # Skip self
+                        continue
+                    # Check all actions (including future ones) for matching
+                    # build
+                    for other_action in other_unit.actions:
+                        if (other_action.kind == "build" and
+                                other_action.data.get("building_type") ==
+                                building_type):
+                            other_target = (
+                                other_action.data.get("_target_building_id") or
+                                other_action.target)
+                            if other_target == target:
+                                # Found a pending build action for the same
+                                # target
+                                pending_build_action = other_action
+                                break
+                    if pending_build_action:
+                        break
+
             # Check if we can afford it (accounting for pending costs)
+            # Only pay cost if we're creating a new build, not joining existing
             if building_type and building_type in BUILDINGS:
                 cost = BUILDINGS[building_type].get("cost", {})
-                # Check against available resources minus pending costs
-                available = {
-                    "food": state.food - pending_costs["food"],
-                    "wood": state.wood - pending_costs["wood"],
-                    "gold": state.gold - pending_costs["gold"],
-                    "stone": state.stone - pending_costs["stone"],
-                }
-                # Create a temporary state-like object
-                # for affordability check
 
-                class TempState:
-                    def __init__(self, available):
-                        self.food = available["food"]
-                        self.wood = available["wood"]
-                        self.gold = available["gold"]
-                        self.stone = available["stone"]
+                if existing_work_node or pending_build_action:
+                    # Joining existing build - don't pay cost
+                    # Mark that no cost should be paid
+                    params["_cost_paid"] = False
+                else:
+                    # Creating new build - check affordability and pay cost
+                    # Check against available resources minus pending costs
+                    available = {
+                        "food": state.food - pending_costs["food"],
+                        "wood": state.wood - pending_costs["wood"],
+                        "gold": state.gold - pending_costs["gold"],
+                        "stone": state.stone - pending_costs["stone"],
+                    }
+                    # Create a temporary state-like object
+                    # for affordability check
 
-                temp_state = TempState(available)
-                if not _can_afford(temp_state, cost):
-                    continue
+                    class TempState:
+                        def __init__(self, available):
+                            self.food = available["food"]
+                            self.wood = available["wood"]
+                            self.gold = available["gold"]
+                            self.stone = available["stone"]
 
-                # Deduct resources immediately and track in pending_costs
-                _apply_cost(state, cost)
-                pending_costs["food"] += cost.get("food", 0)
-                pending_costs["wood"] += cost.get("wood", 0)
-                pending_costs["gold"] += cost.get("gold", 0)
-                pending_costs["stone"] += cost.get("stone", 0)
-                # Mark that cost was already paid
-                params["_cost_paid"] = True
+                    temp_state = TempState(available)
+                    if not _can_afford(temp_state, cost):
+                        continue
+
+                    # Deduct resources immediately and track in pending_costs
+                    _apply_cost(state, cost)
+                    pending_costs["food"] += cost.get("food", 0)
+                    pending_costs["wood"] += cost.get("wood", 0)
+                    pending_costs["gold"] += cost.get("gold", 0)
+                    pending_costs["stone"] += cost.get("stone", 0)
+                    # Mark that cost was already paid
+                    params["_cost_paid"] = True
 
             # Action is available
             return action

@@ -17,6 +17,7 @@ from aoe2_tools.services.sim.engine import simulate
 from aoe2_tools.services.sim.constants import (
     BUILDINGS, UNITS, TECHS, LURE
 )
+from aoe2_tools.services.sim.engine import _get_walking_time
 
 
 def _execute_action_from_step(
@@ -74,6 +75,72 @@ def _execute_action_from_step(
 
     # Track action ID
     state.action_ids[action_id] = unit.id
+
+    # For gather actions, check if we need to add a walking action first
+    if kind == "gather":
+        # Get the resource type from the target node or params
+        resource_type = None
+        if target and target in state.resources:
+            node = state.resources[target]
+            resource_type = node.type
+        elif params.get("resource"):
+            # Fallback to resource from params
+            resource_type = params.get("resource")
+            # Map "hunt" resource to "hunt" node type for walking time
+            if resource_type == "hunt":
+                resource_type = "hunt"
+            elif resource_type == "deer":
+                resource_type = "hunt"
+
+        if resource_type:
+            # Normalize hunt/boar/deer to "hunt" for walking time lookup
+            if resource_type in ("boar", "deer"):
+                resource_type = "hunt"
+
+            # Find the previous action to determine if it's a resource type
+            # change
+            previous_resource_type = None
+            if unit.actions:
+                # Get the last action that has ended or is ending
+                for prev_action in reversed(unit.actions):
+                    if prev_action.end is None or prev_action.end <= current_time:
+                        if prev_action.kind == "gather":
+                            # Try to get resource type from previous node
+                            if prev_action.target and prev_action.target in state.resources:
+                                prev_node = state.resources[prev_action.target]
+                                previous_resource_type = prev_node.type
+                            # Fallback to resource from action data
+                            elif prev_action.data and prev_action.data.get("resource"):
+                                previous_resource_type = prev_action.data.get("resource")
+                                if previous_resource_type == "deer":
+                                    previous_resource_type = "hunt"
+                            # Normalize hunt/boar/deer to "hunt"
+                            if previous_resource_type in ("boar", "deer"):
+                                previous_resource_type = "hunt"
+                        break
+
+            # If we're changing resource types (or starting from non-gather),
+            # add a walking action
+            if previous_resource_type is None or previous_resource_type != resource_type:
+                walking_time = _get_walking_time(previous_resource_type,
+                                               resource_type)
+                if walking_time > 0:
+                    # Create walking action
+                    walking_action = Action(
+                        kind="walking",
+                        start=current_time,
+                        end=current_time + walking_time,
+                        target=target,
+                        data={"resource": params.get("resource", resource_type)},
+                        action_id=f"{unit.id}-walking-{state.next_action_id}",
+                        step_id=step.get("id"),
+                    )
+                    state.next_action_id += 1
+                    state.action_ids[walking_action.action_id] = unit.id
+                    unit.add_action(walking_action)
+
+                    # Adjust the gather action start time
+                    action.start = current_time + walking_time
 
     # Add to unit
     unit.add_action(action)

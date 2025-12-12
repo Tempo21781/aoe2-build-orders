@@ -96,7 +96,10 @@
             {% endfor %}
           {% endfor %}
         </div>
-        <h2>Click to toggle unit display</h2>
+        <div class="unit-display-header">
+          <h2>Click to toggle unit display</h2>
+          <input type="text" id="unit-search" placeholder="Search units...">
+        </div>
         <div id="choose-units">
           {% for unit in unitsShow %}
             {% for dataUnit in data.units %}

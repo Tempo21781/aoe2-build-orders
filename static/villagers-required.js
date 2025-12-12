@@ -61,5 +61,27 @@ async function main() {
     false
   )
   
+  // Add unit search functionality
+  const unitSearchInput = document.getElementById('unit-search')
+  if (unitSearchInput) {
+    unitSearchInput.addEventListener('input', function(event) {
+      const searchText = event.target.value.toLowerCase().trim()
+      const unitElements = document.querySelectorAll('#choose-units .unit-show-img')
+      
+      unitElements.forEach(unitElement => {
+        const tooltip = unitElement.getAttribute('title') || ''
+        const matches = tooltip.toLowerCase().includes(searchText)
+        
+        if (matches || searchText === '') {
+          unitElement.style.display = ''
+        } else {
+          unitElement.style.display = 'none'
+        }
+      })
+    })
+    
+    console.log('Unit search functionality initialized')
+  }
+  
   console.log('Event listeners attached')
 }

@@ -48,7 +48,7 @@ pyproject.toml     # Poetry configuration
 
 ```bash
 # Install dependencies
-poetry install
+poetry install --no-root
 
 # Run the Flask app
 poetry run python app.py
@@ -57,6 +57,6 @@ poetry run python app.py
 Then visit:
 
 ```http
-http://localhost:5000
+http://localhost:5005
 ```
 ---

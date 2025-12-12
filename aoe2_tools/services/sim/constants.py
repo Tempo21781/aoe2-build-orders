@@ -65,6 +65,7 @@ LURE = {
 BUILDINGS = {
     "House": {
         "work": 25,
+        "population": 5,
         "cost": {"wood": 30},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "Villager",
@@ -149,19 +150,30 @@ BUILDINGS = {
         "worker": "Villager",
         "icon": '/static/img/farm.webp',
     },
+    "TownCenter": {
+        "work": 1,
+        "population": 5,
+        "cost": {"wood": 275, "stone": 100},
+        "prerequisite": {
+            "buildings": None,
+            "techs": ["Castle"]
+        },
+        "worker": "Villager",
+        "icon": '/static/img/town center.webp',
+    },
 }
 
 UNITS = {
     "Villager": {
         "time": 25,
-        "cost": {"food": 50},
+        "cost": {"food": 50, "population": 1},
         "prerequisite": {"buildings": None, "techs": None},
         "worker": "TownCenter",
         "icon": '/static/img/villager.webp',
     },
     "Militia": {
         "time": 21,
-        "cost": {"food": 60, "gold": 20},
+        "cost": {"food": 60, "gold": 20, "population": 1},
         "prerequisite": {
             "buildings": {"count": 1, "from": ["Barracks"]},
             "techs": None
@@ -171,7 +183,7 @@ UNITS = {
     },
     "Spearman": {
         "time": 22,
-        "cost": {"food": 35, "wood": 25},
+        "cost": {"food": 35, "wood": 25, "population": 1},
         "prerequisite": {
             "buildings": {"count": 1, "from": ["Barracks"]},
             "techs": ["Feudal"]
@@ -181,7 +193,7 @@ UNITS = {
     },
     "Archer": {
         "time": 35,
-        "cost": {"wood": 25, "gold": 45},
+        "cost": {"wood": 25, "gold": 45, "population": 1},
         "prerequisite": {
             "buildings": {"count": 1, "from": ["ArcheryRange"]},
             "techs": ["Feudal"]
@@ -191,7 +203,7 @@ UNITS = {
     },
     "Scout": {
         "time": 30,
-        "cost": {"food": 80},
+        "cost": {"food": 80, "population": 1},
         "prerequisite": {
             "buildings": {"count": 1, "from": ["Stable"]},
             "techs": ["Feudal"]

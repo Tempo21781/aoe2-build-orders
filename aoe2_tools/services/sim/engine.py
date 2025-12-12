@@ -29,6 +29,9 @@ def _can_afford(state: GameState, cost: dict) -> bool:
         return False
     if cost.get("stone", 0) > state.stone:
         return False
+    # Population works like other resources - check if we have enough
+    if cost.get("population", 0) > state.population:
+        return False
     return True
 
 
@@ -39,6 +42,8 @@ def _apply_cost(state: GameState, cost: dict):
     state.wood -= cost.get("wood", 0)
     state.gold -= cost.get("gold", 0)
     state.stone -= cost.get("stone", 0)
+    # Population works like other resources - consumed when units are created
+    state.population -= cost.get("population", 0)
 
 
 def assign_units_to_nodes(state: GameState):
@@ -152,6 +157,8 @@ def complete_building(state: GameState, node: ResourceNode):
         # complete, don't create a new one
         print(f"  Target building {target_id} already exists, "
               f"skipping creation")
+        # Note: Population should already be accounted for in initial state
+        # if building exists from payload
         pass
     else:
         # Create new building
@@ -161,11 +168,19 @@ def complete_building(state: GameState, node: ResourceNode):
             print(f"  Using specified target ID: {new_id}")
         else:
             # Generate ID based on count
-            count = len([
-                u for u in state.units.values()
-                if u.type == building_type
-            ])
-            new_id = f"{building_type}-{count + 1}"
+            # Special handling for TownCenter - use "TC" prefix
+            if building_type == "TownCenter":
+                count = len([
+                    u for u in state.units.values()
+                    if u.type == "TownCenter"
+                ])
+                new_id = f"TC-{count + 1}"
+            else:
+                count = len([
+                    u for u in state.units.values()
+                    if u.type == building_type
+                ])
+                new_id = f"{building_type}-{count + 1}"
             print(f"  Generated new ID: {new_id} "
                   f"(count: {count})")
 
@@ -242,6 +257,14 @@ def complete_building(state: GameState, node: ResourceNode):
                         if action.end is not None and action.start != action.end:
                             duration = action.end - action.start
                             action.end = action.start + duration
+            
+            # Update population when TownCenter or House is completed
+            if building_type in ("TownCenter", "House"):
+                population_bonus = BUILDINGS.get(building_type, {}).get("population", 0)
+                if population_bonus > 0:
+                    state.population += population_bonus
+                    print(f"  Population increased by {population_bonus} "
+                          f"(now {state.population})")
             
             print(f"  Building {new_id} added to state with timeline "
                   f"(blank: 0-{build_start}, build: {build_start}-{build_end})")

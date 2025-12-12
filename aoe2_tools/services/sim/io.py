@@ -155,6 +155,11 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
 
     state = create_default_state(map_data)
     state = apply_starting_overrides(state, starting_state)
+    
+    # Calculate initial population from existing buildings
+    # (after units are loaded from payload, we'll recalculate)
+    # But first, reset to 0 and recalculate based on actual buildings
+    state.population = 0
 
     # Check if payload includes previous timeline (for preserving blank actions)
     previous_timelines = payload.get("previous_timelines", {})
@@ -165,11 +170,24 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
             u = Villager(id=uid)
         elif utype == "scout":
             u = Scout(id=uid)
-        elif utype == "tc":
-            u = Building(id=uid, building_type="tc")
+        elif utype == "tc" or utype == "TownCenter":
+            # Handle both "tc" (legacy) and "TownCenter" (new)
+            # Always use TC-1 as the ID for the Town Center
+            # If payload has different ID (tc, tc-1, TC, etc.), use TC-1
+            # If TC-1 already exists (from create_default_state), skip creating duplicate
+            if "TC-1" in state.units:
+                # TC-1 already exists, skip this unit from payload
+                continue
+            # Normalize to TC-1
+            if uid != "TC-1":
+                uid = "TC-1"
+            u = Building(id=uid, building_type="TownCenter")
         else:
             u = Building(id=uid, building_type=utype)
-        state.add_unit(u)
+        
+        # Only add if it doesn't already exist
+        if uid not in state.units:
+            state.add_unit(u)
         
         # Restore blank actions from previous timeline if available
         # Blank actions are simulation artifacts that should be preserved
@@ -213,8 +231,13 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
                 continue
             elif uid.startswith("scout-"):
                 u = Scout(id=uid)
-            elif uid.startswith("tc-"):
-                u = Building(id=uid, building_type="tc")
+            elif uid.startswith("tc-") or uid.startswith("TC-"):
+                # Convert tc-1 to TC-1, tc-2 to TC-2, etc.
+                if uid.startswith("tc-"):
+                    parts = uid.split("-")
+                    if len(parts) == 2:
+                        uid = f"TC-{parts[1]}"
+                u = Building(id=uid, building_type="TownCenter")
             else:
                 # Try to infer building type from ID (e.g., "House-1" -> "House")
                 parts = uid.split("-")
@@ -241,9 +264,28 @@ def run_simulation_from_payload(payload: Dict[str, Any]) -> GameState:
                     for a in actions:
                         unit.add_action(a)
 
+    # Calculate initial population from existing buildings
+    # (TownCenter and House provide population)
+    from aoe2_tools.services.sim.constants import BUILDINGS, UNITS
+    for unit in state.units.values():
+        if unit.type in BUILDINGS:
+            population_bonus = BUILDINGS[unit.type].get("population", 0)
+            if population_bonus > 0:
+                state.population += population_bonus
+    
+    # Subtract population used by existing units
+    # (units consume population when they're created)
+    for unit in state.units.values():
+        unit_type_key = unit.type.capitalize()
+        if unit_type_key in UNITS:
+            unit_cost = UNITS[unit_type_key].get("cost", {})
+            population_cost = unit_cost.get("population", 0)
+            if population_cost > 0:
+                state.population -= population_cost
+    
     # Process "on_creation" triggers for all units, tracking pending costs
     # This ensures resource checks account for all simultaneous builds
-    pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+    pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0, "population": 0}
     for uid in state.units.keys():
         if uid not in state.unit_steps:
             continue
@@ -305,6 +347,8 @@ def serialize_simulation_result(state: GameState) -> Dict[str, Any]:
             "wood": state.wood_series,
             "gold": state.gold_series,
             "stone": state.stone_series,
+            "population": state.population_used_series,
+            "populationCap": state.population_cap_series,
         },
         "age": state.age,
         "units": out_units,

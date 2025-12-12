@@ -139,6 +139,23 @@ def get_available_actions(
             "gold": "Gold",
             "stone": "Stone",
         }
+
+        # Build actions (check prerequisites)
+        for building_name, building_data in BUILDINGS.items():
+            if building_data.get("worker") == "Villager":
+                prereq = building_data.get("prerequisite")
+                if check_building_prerequisites(prereq, built_units, researched_techs):
+                    if building_name == "Farm":
+                        resource_map["farm"] = "Farm"
+                    else:
+                        available.append({
+                            "kind": "build",
+                            "params": {"building_type": building_name},
+                            "label": f"Build {building_name}",
+                            "cost": building_data.get("cost", {}),
+                            "duration": building_data.get("work"),
+                        })
+
         for resource_key, resource_name in resource_map.items():
             if resource_name in GATHER_RATES:
                 available.append({
@@ -146,19 +163,6 @@ def get_available_actions(
                     "params": {"resource": resource_key},  # Use lowercase for params
                     "label": f"Gather {resource_name}",
                 })
-
-        # Build actions (check prerequisites)
-        for building_name, building_data in BUILDINGS.items():
-            if building_data.get("worker") == "Villager":
-                prereq = building_data.get("prerequisite")
-                if check_building_prerequisites(prereq, built_units, researched_techs):
-                    available.append({
-                        "kind": "build",
-                        "params": {"building_type": building_name},
-                        "label": f"Build {building_name}",
-                        "cost": building_data.get("cost", {}),
-                        "duration": building_data.get("work"),
-                    })
 
         # Lure boar (villager can lure boar)
         if "Boar" in LURE and LURE["Boar"].get("worker") == "Villager":

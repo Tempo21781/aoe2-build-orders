@@ -183,7 +183,9 @@ def select_action_from_step(
     from aoe2_tools.services.sim.engine import _can_afford, _apply_cost
 
     if pending_costs is None:
-        pending_costs = {"food": 0, "wood": 0, "gold": 0, "stone": 0}
+        pending_costs = {
+            "food": 0, "wood": 0, "gold": 0, "stone": 0, "population": 0
+        }
 
     # Get executed actions set from step (initialize if not exists)
     executed_actions = step.get("executed_actions", set())
@@ -196,8 +198,14 @@ def select_action_from_step(
         # the same instruction can be executed multiple times (e.g., building
         # multiple houses). Each execution gets a unique action_id generated
         # by _execute_action_from_step.
+        # Create a copy of the action to avoid modifying the original
+        # (important for queued produce actions)
+        action = dict(action)
         kind = action["kind"]
-        params = action["params"]
+        # Copy params to avoid modifying original (important for queued
+        # produce actions)
+        params = dict(action["params"])
+        action["params"] = params
 
         if kind == "build":
             building_type = params.get("building_type")
@@ -267,6 +275,9 @@ def select_action_from_step(
                         "wood": state.wood - pending_costs["wood"],
                         "gold": state.gold - pending_costs["gold"],
                         "stone": state.stone - pending_costs["stone"],
+                        "population": (
+                            state.population - pending_costs["population"]
+                        ),
                     }
                     # Create a temporary state-like object
                     # for affordability check
@@ -277,6 +288,7 @@ def select_action_from_step(
                             self.wood = available["wood"]
                             self.gold = available["gold"]
                             self.stone = available["stone"]
+                            self.population = available.get("population", 0)
 
                     temp_state = TempState(available)
                     if not _can_afford(temp_state, cost):
@@ -288,6 +300,7 @@ def select_action_from_step(
                     pending_costs["wood"] += cost.get("wood", 0)
                     pending_costs["gold"] += cost.get("gold", 0)
                     pending_costs["stone"] += cost.get("stone", 0)
+                    pending_costs["population"] += cost.get("population", 0)
                     # Mark that cost was already paid
                     params["_cost_paid"] = True
 
@@ -403,6 +416,10 @@ def select_action_from_step(
 
             # For produce actions, check if we can afford it
             # But don't check if already executing - allow queuing
+            # NOTE: We check affordability here but DON'T deduct cost yet.
+            # Cost will be deducted when the action actually starts (in
+            # _apply_produce), because the TC can only produce one unit at a
+            # time and queued actions haven't started yet.
             unit_type = params.get("unit_type")
             if unit_type and unit_type in UNITS:
                 cost = UNITS[unit_type].get("cost", {})
@@ -412,6 +429,9 @@ def select_action_from_step(
                     "wood": state.wood - pending_costs["wood"],
                     "gold": state.gold - pending_costs["gold"],
                     "stone": state.stone - pending_costs["stone"],
+                    "population": (
+                        state.population - pending_costs["population"]
+                    ),
                 }
 
                 class TempState:
@@ -420,20 +440,21 @@ def select_action_from_step(
                         self.wood = available["wood"]
                         self.gold = available["gold"]
                         self.stone = available["stone"]
+                        self.population = available.get("population", 0)
 
                 temp_state = TempState(available)
                 if not _can_afford(temp_state, cost):
                     continue
 
-                # Deduct resources immediately and track in pending_costs
-                _apply_cost(state, cost)
-                pending_costs["food"] += cost.get("food", 0)
-                pending_costs["wood"] += cost.get("wood", 0)
-                pending_costs["gold"] += cost.get("gold", 0)
-                pending_costs["stone"] += cost.get("stone", 0)
-                # Mark that cost was already paid
-                params["_cost_paid"] = True
+                # Don't deduct cost here - it will be deducted when the action
+                # actually starts in _apply_produce. This prevents deducting
+                # costs for queued actions that haven't started yet.
+                # Mark that cost should be paid when action starts
+                params["_cost_paid"] = False
 
+            # Make sure the action dict has the updated params
+            # (even if no cost was deducted)
+            action["params"] = params
             # Produce action is available (can be queued multiple times)
             return action
 
@@ -448,6 +469,7 @@ def select_action_from_step(
                     "wood": state.wood - pending_costs["wood"],
                     "gold": state.gold - pending_costs["gold"],
                     "stone": state.stone - pending_costs["stone"],
+                    "population": state.population,
                 }
 
                 class TempState:
@@ -456,6 +478,8 @@ def select_action_from_step(
                         self.wood = available["wood"]
                         self.gold = available["gold"]
                         self.stone = available["stone"]
+                        self.population = available.get("population", 0)
+                        self.population = available.get("population", 0)
 
                 temp_state = TempState(available)
                 if not _can_afford(temp_state, cost):
@@ -467,6 +491,7 @@ def select_action_from_step(
                 pending_costs["wood"] += cost.get("wood", 0)
                 pending_costs["gold"] += cost.get("gold", 0)
                 pending_costs["stone"] += cost.get("stone", 0)
+                pending_costs["population"] += cost.get("population", 0)
                 # Mark that cost was already paid
                 params["_cost_paid"] = True
 

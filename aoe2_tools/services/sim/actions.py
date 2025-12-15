@@ -161,6 +161,71 @@ def parse_steps(
     return parsed_steps
 
 
+def _check_building_prerequisites(
+    building_type: str, state, current_time: int
+) -> bool:
+    """Check if building prerequisites are met.
+    
+    A building is considered "fully built" if:
+    - It exists in state.units
+    - It doesn't have an active "build" action (no build action that hasn't ended)
+    
+    Args:
+        building_type: Type of building to check prerequisites for
+        state: GameState to check against
+        current_time: Current simulation time
+        
+    Returns:
+        True if prerequisites are met, False otherwise
+    """
+    from aoe2_tools.services.sim.constants import BUILDINGS
+    
+    building_data = BUILDINGS.get(building_type)
+    if not building_data:
+        return False
+    
+    prerequisite = building_data.get("prerequisite", {})
+    if not prerequisite:
+        return True
+    
+    buildings_req = prerequisite.get("buildings")
+    # Skip techs check for now (not tracking techs yet)
+    
+    if buildings_req is None:
+        return True
+    
+    # buildings_req format: {"count": 1, "from": ["Barracks"]}
+    required_count = buildings_req.get("count", 0)
+    required_types = buildings_req.get("from", [])
+    
+    if required_count == 0 or not required_types:
+        return True
+    
+    # Count fully built buildings of required types
+    # A building is "fully built" if:
+    # - It exists in state.units
+    # - It doesn't have an active "build" action (no build action that hasn't ended)
+    built_count = 0
+    
+    for unit in state.units.values():
+        if unit.type not in required_types:
+            continue
+        
+        # Check if building is fully built (not currently being built)
+        is_building = False
+        for action in unit.actions:
+            if action.kind == "build":
+                # If build action has no end or hasn't ended yet, it's being built
+                if action.end is None or action.end > current_time:
+                    is_building = True
+                    break
+        
+        if not is_building:
+            built_count += 1
+    
+    return built_count >= required_count
+
+
 def select_action_from_step(
     step: Dict[str, Any], state, pending_costs: Dict[str, float] = None,
     unit_id: str = None
@@ -258,6 +323,14 @@ def select_action_from_step(
                     if pending_build_action:
                         break
 
+            # Check prerequisites before checking affordability
+            if building_type:
+                if not _check_building_prerequisites(
+                    building_type, state, state.time
+                ):
+                    # Prerequisites not met, skip this action
+                    continue
+
             # Check if we can afford it (accounting for pending costs)
             # Only pay cost if we're creating a new build, not joining existing
             if building_type and building_type in BUILDINGS:
@@ -346,9 +419,124 @@ def select_action_from_step(
                                 resource = "hunt"
 
             if resource:
+                # Special handling for "farm" resource:
+                # check for available farm, or build one
+                if resource == "farm":
+                    # First, check if there's an available farm resource node
+                    # (not being built, has remaining > 0, has < 1 worker)
+                    # Also check if any unit already has a gather action targeting it
+                    available_farm_nodes = []
+                    for node_id, node in state.resources.items():
+                        if (node.type == "farm" and
+                            node.remaining > 0 and
+                            len(node.workers) < 1):  # Max 1 worker per farm
+                            # Check if any unit already has a gather action targeting this farm
+                            already_targeted = False
+                            for other_unit in state.units.values():
+                                for other_action in other_unit.actions:
+                                    if (other_action.kind == "gather" and
+                                            other_action.target == node_id and
+                                            (other_action.end is None or
+                                             other_action.end > state.time)):
+                                        already_targeted = True
+                                        break
+                                if already_targeted:
+                                    break
+                            if not already_targeted:
+                                available_farm_nodes.append((node_id, node))
+                    
+                    if available_farm_nodes:
+                        # Use existing farm node
+                        available_farm_nodes.sort(key=lambda x: x[0])
+                        node_id, _ = available_farm_nodes[0]
+                        action["target"] = node_id
+                        return action
+                    
+                    # No available farm - need to build one
+                    # Check if there's already a farm being built
+                    farms_being_built = [
+                        n for n in state.resources.values()
+                        if (n.type == "building_work" and
+                            n.item == "Farm" and
+                            n.remaining > 0)
+                    ]
+                    
+                    if farms_being_built:
+                        # Farm is being built, wait for it
+                        # Return None to skip this action for now
+                        continue
+                    
+                    # Need to build a new farm
+                    # Convert gather action to build action
+                    from aoe2_tools.services.sim.constants import BUILDINGS
+                    farm_data = BUILDINGS.get("Farm")
+                    if not farm_data:
+                        continue
+                    
+                    # Check prerequisites before building
+                    if not _check_building_prerequisites(
+                        "Farm", state, state.time
+                    ):
+                        # Prerequisites not met, skip this action
+                        continue
+                    
+                    # Check affordability and deduct cost (similar to regular build)
+                    cost = farm_data.get("cost", {})
+                    from aoe2_tools.services.sim.engine import _can_afford, _apply_cost
+                    
+                    # Check against available resources minus pending costs
+                    if pending_costs:
+                        available = {
+                            "food": state.food - pending_costs.get("food", 0),
+                            "wood": state.wood - pending_costs.get("wood", 0),
+                            "gold": state.gold - pending_costs.get("gold", 0),
+                            "stone": state.stone - pending_costs.get("stone", 0),
+                        }
+                        # Create a temporary state-like object for affordability check
+                        class TempState:
+                            def __init__(self, available):
+                                self.food = available["food"]
+                                self.wood = available["wood"]
+                                self.gold = available["gold"]
+                                self.stone = available["stone"]
+                                self.population = available.get("population", 0)
+                        
+                        temp_state = TempState(available)
+                        if not _can_afford(temp_state, cost):
+                            continue
+                    else:
+                        # Check affordability without pending costs
+                        if not _can_afford(state, cost):
+                            continue
+                    
+                    # Deduct resources immediately and track in pending_costs
+                    _apply_cost(state, cost)
+                    if pending_costs is not None:
+                        pending_costs["food"] += cost.get("food", 0)
+                        pending_costs["wood"] += cost.get("wood", 0)
+                        pending_costs["gold"] += cost.get("gold", 0)
+                        pending_costs["stone"] += cost.get("stone", 0)
+                    
+                    # Generate farm resource node ID
+                    farm_count = len([
+                        n for n in state.resources.values()
+                        if n.type == "farm"
+                    ])
+                    farm_node_id = f"farm-{farm_count + 1}"
+                    
+                    # Create build action targeting the farm resource node
+                    build_action = dict(action)  # Copy the action
+                    build_action["kind"] = "build"
+                    build_action["params"] = dict(params)  # Copy params
+                    build_action["params"]["building_type"] = "Farm"
+                    build_action["params"]["target_resource_node"] = farm_node_id
+                    build_action["params"]["_cost_paid"] = True  # Mark cost as paid
+                    build_action["target"] = None  # Will be set when work node is created
+                    return build_action
+                
                 # Special handling for "hunt" resource:
                 # prioritize boar, then deer
-                if resource == "hunt":
+                elif resource == "hunt":
                     # First, try to find an available boar node
                     boar_nodes = [
                         (node_id, node)

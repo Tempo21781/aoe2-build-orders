@@ -81,6 +81,18 @@ def create_berries_node(id: str, amount: float) -> ResourceNode:
     )
 
 
+def create_farm_node(id: str) -> ResourceNode:
+    """Create a farm resource node that can be gathered from."""
+    return ResourceNode(
+        id=id,
+        type="farm",
+        remaining=RESOURCE_AMOUNTS["Farm"]["food"],
+        rate_per_unit=GATHER_RATES["Farm"],
+        decay_per_second=0.0,  # Farms don't decay
+        discovered=True,
+    )
+
+
 # -----------------------------
 # Decaying Food Pools
 # -----------------------------

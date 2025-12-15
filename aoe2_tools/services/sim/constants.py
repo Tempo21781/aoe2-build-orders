@@ -167,7 +167,10 @@ UNITS = {
     "Villager": {
         "time": 25,
         "cost": {"food": 50, "population": 1},
-        "prerequisite": {"buildings": None, "techs": None},
+        "prerequisite": {
+            "buildings": None,
+            "techs": None
+        },
         "worker": "TownCenter",
         "icon": '/static/img/villager.webp',
     },
@@ -224,7 +227,10 @@ TECHS = {
     "Wheelbarrow": {
         "time": 75,
         "cost": {"food": 175, "wood": 50},
-        "prerequisite": {"buildings": None, "techs": ["Feudal"]},
+        "prerequisite": {
+            "buildings": {"count": 1, "from": ["TownCenter"]},
+            "techs": ["Feudal"]
+        },
         "worker": "TownCenter",
         "icon": '/static/img/wheelbarrow.webp',
     },

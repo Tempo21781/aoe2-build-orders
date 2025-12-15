@@ -72,7 +72,13 @@
       <canvas id="population-chart"></canvas>
     </div>
 
-    <h3 style="margin-top:15px; font-size:13px;">Raw response</h3>
+    <div style="display:flex; align-items:center; gap:10px; margin-top:15px;">
+      <h3 style="margin:0; font-size:13px;">Raw response</h3>
+      <button id="copy-json-btn"
+              style="padding:4px 8px; font-size:11px; background:#4caf50; color:#fff; border:none; border-radius:4px; cursor:pointer;">
+        Copy
+      </button>
+    </div>
     <pre id="sim-json"
          style="max-height:260px; overflow-y:auto; background:rgba(0,0,0,0.3); padding:8px; border-radius:4px; font-size:11px;"></pre>
   </div>

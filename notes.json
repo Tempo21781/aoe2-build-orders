@@ -1,6551 +1,896 @@
 {
-    "age": "Dark",
-    "payload": {
-      "actions": {
-        "TC-1": [
-          {
-            "actions": [
-              {
-                "action_type": "research",
-                "id": "TC-1-action-39",
-                "params": {
-                  "tech": "Feudal"
-                },
-                "priority": 0
-              },
-              {
-                "action_type": "produce",
-                "id": "TC-1-action-1",
-                "params": {
-                  "unit_type": "Villager"
-                },
-                "priority": 0
-              }
-            ],
-            "id": "step-4",
-            "trigger": "on_creation"
-          }
-        ],
-        "scout-1": [
-          {
-            "actions": [
-              {
-                "action_type": "scout",
-                "id": "scout-1-action-10",
-                "params": {},
-                "priority": 0
-              }
-            ],
-            "id": "step-5",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-1": [
-          {
-            "actions": [
-              {
-                "action_type": "build",
-                "id": "vil-1-action-1",
-                "params": {
-                  "building_type": "House",
-                  "target": "House-1"
-                },
-                "priority": 0,
-                "target": "House-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-1-action-2",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-1-action-3",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-1",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-10": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-10-action-22",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-10-action-23",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-12",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-11": [
-          {
-            "actions": [
-              {
-                "action_type": "build",
-                "id": "vil-11-action-27",
-                "params": {
-                  "building_type": "House",
-                  "target": "House-3"
-                },
-                "priority": 0,
-                "target": "House-3"
-              },
-              {
-                "action_type": "build",
-                "id": "vil-11-action-33",
-                "params": {
-                  "building_type": "Mill",
-                  "target": "Mill-1"
-                },
-                "priority": 1,
+  "age": "Dark",
+  "payload": {
+    "actions": {
+      "vil-1": [
+        {
+          "actions": [
+            {
+              "action_type": "build",
+              "id": "vil-1-action-1",
+              "params": {
+                "building_type": "Mill",
                 "target": "Mill-1"
               },
-              {
-                "action_type": "gather",
-                "id": "vil-11-action-34",
-                "params": {
-                  "resource": "berries"
-                },
-                "priority": 2,
-                "target": "berries-1"
-              }
-            ],
-            "id": "step-13",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-12": [
-          {
-            "actions": [
-              {
-                "action_type": "lure_boar",
-                "id": "vil-12-action-30",
-                "params": {},
-                "priority": 0,
-                "target": "boar-2"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-12-action-31",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-12-action-32",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-14",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-13": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-13-action-35",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-13-action-36",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-15",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-14": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-14-action-37",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-14-action-38",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-16",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-15": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-15-action-40",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-15-action-41",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-17",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-16": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-16-action-42",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-16-action-43",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-18",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-17": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-17-action-44",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-17-action-45",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-19",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-18": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-18-action-46",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-18-action-47",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-20",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-2": [
-          {
-            "actions": [
-              {
-                "action_type": "build",
-                "id": "vil-2-action-3",
-                "params": {
-                  "building_type": "House",
-                  "target": "House-1"
-                },
-                "priority": 0,
-                "target": "House-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-2-action-5",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-2-action-6",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-2",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-3": [
-          {
-            "actions": [
-              {
-                "action_type": "build",
-                "id": "vil-3-action-2",
-                "params": {
-                  "building_type": "House",
-                  "target": "House-4"
-                },
-                "priority": 0,
-                "target": "House-4"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-3-action-7",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-3-action-8",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-3",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-4": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-4-action-11",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-4-action-12",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-6",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-5": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-5-action-13",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-5-action-14",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-7",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-6": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-6-action-15",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 0,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-6-action-16",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 1,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-8",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-7": [
-          {
-            "actions": [
-              {
-                "action_type": "build",
-                "id": "vil-7-action-17",
-                "params": {
-                  "building_type": "LumberCamp",
-                  "target": "LumberCamp-1"
-                },
-                "priority": 0,
-                "target": "LumberCamp-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-7-action-18",
-                "params": {
-                  "resource": "wood"
-                },
-                "priority": 1,
-                "target": "wood-1"
-              }
-            ],
-            "id": "step-9",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-8": [
-          {
-            "actions": [
-              {
-                "action_type": "gather",
-                "id": "vil-8-action-19",
-                "params": {
-                  "resource": "wood"
-                },
-                "priority": 0,
-                "target": "wood-1"
-              }
-            ],
-            "id": "step-10",
-            "trigger": "on_creation"
-          }
-        ],
-        "vil-9": [
-          {
-            "actions": [
-              {
-                "action_type": "lure_boar",
-                "id": "vil-9-action-24",
-                "params": {},
-                "priority": 0,
-                "target": "boar-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-9-action-25",
-                "params": {
-                  "resource": "hunt"
-                },
-                "priority": 1,
-                "target": "hunt-1"
-              },
-              {
-                "action_type": "gather",
-                "id": "vil-9-action-26",
-                "params": {
-                  "resource": "sheep"
-                },
-                "priority": 2,
-                "target": "sheep-1"
-              }
-            ],
-            "id": "step-11",
-            "trigger": "on_creation"
-          }
-        ]
-      },
-      "map_data": {
-        "name": "Arabia -  4 Deer",
-        "resources": [
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "wood",
-            "tiles": 1000
-          },
-          {
-            "dist": [
-              8,
-              15
-            ],
-            "name": "berries",
-            "tiles": 7
-          },
-          {
-            "dist": [
-              12,
-              20
-            ],
-            "name": "deer",
-            "tiles": 4
-          },
-          {
-            "dist": [
-              8,
-              15
-            ],
-            "name": "boar",
-            "tiles": 1
-          },
-          {
-            "dist": [
-              8,
-              15
-            ],
-            "name": "boar",
-            "tiles": 1
-          },
-          {
-            "dist": [
-              8,
-              15
-            ],
-            "name": "forage",
-            "tiles": 7
-          },
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "gold",
-            "tiles": 7
-          },
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "gold",
-            "tiles": 4
-          },
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "gold",
-            "tiles": 4
-          },
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "stone",
-            "tiles": 5
-          },
-          {
-            "dist": [
-              10,
-              15
-            ],
-            "name": "stone",
-            "tiles": 4
-          },
-          {
-            "dist": [
-              8,
-              12
-            ],
-            "name": "sheep",
-            "tiles": 4
-          },
-          {
-            "dist": [
-              14,
-              30
-            ],
-            "name": "sheep",
-            "tiles": 2
-          },
-          {
-            "dist": [
-              14,
-              30
-            ],
-            "name": "sheep",
-            "tiles": 2
-          }
-        ],
-        "startingRes": {
-          "food": 200,
-          "gold": 100,
-          "stone": 200,
-          "wood": 200
-        },
-        "startingUnits": [
-          {
-            "count": 3,
-            "name": "villager"
-          },
-          {
-            "count": 1,
-            "name": "town center"
-          },
-          {
-            "count": 1,
-            "name": "scout"
-          }
-        ]
-      },
-      "max_time": 500,
-      "starting_state": {
-        "food": 200,
-        "gold": 100,
-        "scout": true,
-        "stone": 200,
-        "tc": true,
-        "villagers": 3,
-        "wood": 200
-      },
-      "units": {
-        "TC-1": {
-          "type": "TownCenter"
-        },
-        "scout-1": {
-          "type": "scout"
-        },
-        "vil-1": {
-          "type": "villager"
-        },
-        "vil-2": {
-          "type": "villager"
-        },
-        "vil-3": {
-          "type": "villager"
+              "priority": 0,
+              "target": "Mill-1"
+            }
+          ],
+          "id": "step-1",
+          "trigger": "on_creation"
         }
-      }
-    },
-    "resource_nodes": {
-      "berries-1": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 65.63999999999976,
-        "subtype": "",
-        "type": "berries",
-        "workers": [
-          "vil-11"
-        ]
-      },
-      "berries-10": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-11": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-12": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-13": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-14": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-2": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-3": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-4": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-5": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-6": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-7": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-8": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "berries-9": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.28,
-        "remaining": 125,
-        "subtype": "",
-        "type": "berries",
-        "workers": []
-      },
-      "gold-1": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-10": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-11": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-12": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-13": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-14": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-15": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-2": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-3": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-4": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-5": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-6": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-7": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-8": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "gold-9": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.38,
-        "remaining": 800,
-        "subtype": "",
-        "type": "gold",
-        "workers": []
-      },
-      "hunt-1": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.41,
-        "remaining": 140,
-        "subtype": "",
-        "type": "hunt",
-        "workers": []
-      },
-      "hunt-2": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.41,
-        "remaining": 140,
-        "subtype": "",
-        "type": "hunt",
-        "workers": []
-      },
-      "hunt-3": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.41,
-        "remaining": 140,
-        "subtype": "",
-        "type": "hunt",
-        "workers": []
-      },
-      "hunt-4": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.41,
-        "remaining": 140,
-        "subtype": "",
-        "type": "hunt",
-        "workers": []
-      },
-      "sheep-7": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.33,
-        "remaining": 100,
-        "subtype": "",
-        "type": "sheep",
-        "workers": []
-      },
-      "sheep-8": {
-        "decay": 0.25,
-        "discovered": false,
-        "item": "",
-        "rate": 0.33,
-        "remaining": 100,
-        "subtype": "",
-        "type": "sheep",
-        "workers": []
-      },
-      "stone-1": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-2": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-3": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-4": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-5": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-6": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-7": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-8": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "stone-9": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.35,
-        "remaining": 800,
-        "subtype": "",
-        "type": "stone",
-        "workers": []
-      },
-      "wood-1": {
-        "decay": 0,
-        "discovered": true,
-        "item": "",
-        "rate": 0.39,
-        "remaining": 99722.32000000041,
-        "subtype": "",
-        "type": "wood",
-        "workers": [
-          "vil-8",
-          "vil-7"
-        ]
-      }
-    },
-    "resources": {
-      "food": [
-        200,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150,
-        150.66,
-        151.32,
-        151.98,
-        52.639999999999986,
-        53.29999999999998,
-        54.289999999999985,
-        55.609999999999985,
-        56.929999999999986,
-        58.249999999999986,
-        59.569999999999986,
-        60.889999999999986,
-        62.20999999999999,
-        63.52999999999999,
-        64.84999999999998,
-        66.16999999999997,
-        67.48999999999997,
-        68.80999999999996,
-        70.12999999999995,
-        71.44999999999995,
-        72.76999999999994,
-        74.08999999999993,
-        75.40999999999993,
-        76.72999999999992,
-        78.04999999999991,
-        79.3699999999999,
-        80.6899999999999,
-        82.00999999999989,
-        83.32999999999988,
-        84.64999999999988,
-        85.96999999999987,
-        87.61999999999988,
-        89.26999999999988,
-        90.91999999999989,
-        92.5699999999999,
-        94.2199999999999,
-        95.8699999999999,
-        97.51999999999991,
-        99.16999999999992,
-        100.81999999999992,
-        102.46999999999993,
-        104.11999999999993,
-        105.76999999999994,
-        107.41999999999994,
-        109.06999999999995,
-        110.71999999999996,
-        112.36999999999996,
-        114.01999999999997,
-        115.66999999999997,
-        117.31999999999998,
-        118.96999999999998,
-        120.61999999999999,
-        122.27,
-        123.92,
-        25.570000000000007,
-        27.220000000000006,
-        29.200000000000006,
-        31.180000000000007,
-        33.160000000000004,
-        35.14,
-        35.25000000000018,
-        37.230000000000175,
-        39.21000000000017,
-        41.19000000000017,
-        43.170000000000165,
-        45.15000000000016,
-        47.13000000000016,
-        49.110000000000156,
-        51.09000000000015,
-        53.07000000000015,
-        55.050000000000146,
-        57.03000000000014,
-        59.01000000000014,
-        60.99000000000014,
-        62.970000000000134,
-        64.95000000000013,
-        66.93000000000013,
-        68.91000000000014,
-        70.89000000000014,
-        72.87000000000015,
-        74.85000000000015,
-        76.83000000000015,
-        78.81000000000016,
-        80.79000000000016,
-        82.77000000000017,
-        84.75000000000017,
-        86.73000000000017,
-        88.71000000000018,
-        90.69000000000018,
-        92.67000000000019,
-        94.65000000000019,
-        96.6300000000002,
-        98.6100000000002,
-        100.5900000000002,
-        102.5700000000002,
-        104.55000000000021,
-        106.53000000000021,
-        108.51000000000022,
-        110.49000000000022,
-        112.47000000000023,
-        114.45000000000023,
-        116.43000000000023,
-        118.41000000000024,
-        120.39000000000024,
-        22.370000000000246,
-        24.25000000000022,
-        26.23000000000022,
-        28.21000000000022,
-        30.19000000000022,
-        32.17000000000022,
-        34.15000000000022,
-        36.130000000000216,
-        38.11000000000021,
-        40.09000000000021,
-        42.070000000000206,
-        44.0500000000002,
-        46.0300000000002,
-        48.0100000000002,
-        49.990000000000194,
-        51.97000000000019,
-        53.95000000000019,
-        55.930000000000184,
-        57.91000000000018,
-        59.89000000000018,
-        61.870000000000175,
-        63.85000000000017,
-        65.83000000000017,
-        67.81000000000017,
-        69.79000000000018,
-        71.77000000000018,
-        73.75000000000018,
-        75.73000000000019,
-        77.71000000000019,
-        79.6900000000002,
-        81.6700000000002,
-        83.6500000000002,
-        85.63000000000021,
-        87.61000000000021,
-        89.59000000000022,
-        91.57000000000022,
-        93.55000000000022,
-        95.53000000000023,
-        97.51000000000023,
-        99.49000000000024,
-        101.47000000000024,
-        103.45000000000024,
-        105.43000000000025,
-        107.41000000000025,
-        109.39000000000026,
-        111.37000000000026,
-        113.25000000000024,
-        115.23000000000025,
-        117.21000000000025,
-        119.19000000000025,
-        21.170000000000258,
-        23.150000000000258,
-        25.460000000000257,
-        27.770000000000255,
-        30.080000000000254,
-        32.06000000000025,
-        32.06000000000025,
-        32.88000000000025,
-        36.16000000000025,
-        39.44000000000025,
-        42.720000000000255,
-        46.000000000000256,
-        49.28000000000026,
-        52.56000000000026,
-        55.84000000000026,
-        59.12000000000026,
-        62.40000000000026,
-        65.68000000000026,
-        68.96000000000026,
-        72.24000000000026,
-        75.52000000000027,
-        78.80000000000027,
-        82.08000000000027,
-        85.36000000000027,
-        88.64000000000027,
-        91.92000000000027,
-        95.20000000000027,
-        98.48000000000027,
-        101.76000000000028,
-        105.04000000000028,
-        108.32000000000028,
-        111.60000000000028,
-        114.88000000000028,
-        118.16000000000028,
-        121.44000000000028,
-        124.72000000000028,
-        128.00000000000028,
-        131.28000000000029,
-        134.5600000000003,
-        137.8400000000003,
-        141.1200000000003,
-        144.4000000000003,
-        147.6800000000003,
-        150.9600000000003,
-        154.2400000000003,
-        157.5200000000003,
-        160.8000000000003,
-        164.0800000000003,
-        167.3600000000003,
-        170.6400000000003,
-        73.9200000000003,
-        77.2000000000003,
-        80.4800000000003,
-        83.7600000000003,
-        87.0400000000003,
-        90.3200000000003,
-        93.6000000000003,
-        96.88000000000031,
-        100.16000000000031,
-        103.44000000000031,
-        106.72000000000031,
-        110.00000000000031,
-        113.28000000000031,
-        116.56000000000031,
-        120.12000000000032,
-        123.68000000000032,
-        127.24000000000032,
-        130.80000000000032,
-        134.36000000000033,
-        137.92000000000033,
-        141.48000000000033,
-        145.04000000000033,
-        148.60000000000034,
-        152.16000000000034,
-        155.72000000000034,
-        159.28000000000034,
-        162.84000000000034,
-        166.81000000000034,
-        170.78000000000034,
-        174.75000000000034,
-        178.72000000000034,
-        182.69000000000034,
-        187.07000000000033,
-        191.45000000000033,
-        195.83000000000033,
-        199.93000000000032,
-        204.0300000000003,
-        208.1300000000003,
-        212.2300000000003,
-        216.3300000000003,
-        220.4300000000003,
-        224.53000000000029,
-        228.63000000000028,
-        232.73000000000027,
-        236.83000000000027,
-        240.93000000000026,
-        241.1399999999998,
-        245.23999999999978,
-        249.33999999999978,
-        253.43999999999977,
-        157.5399999999998,
-        161.6399999999998,
-        166.14999999999978,
-        170.65999999999977,
-        175.16999999999976,
-        179.67999999999975,
-        184.18999999999974,
-        188.69999999999973,
-        193.20999999999972,
-        197.71999999999971,
-        202.2299999999997,
-        206.7399999999997,
-        211.2499999999997,
-        215.75999999999968,
-        220.26999999999967,
-        224.77999999999966,
-        229.28999999999965,
-        233.79999999999964,
-        238.30999999999963,
-        242.81999999999962,
-        247.32999999999961,
-        251.8399999999996,
-        256.3499999999996,
-        260.8599999999996,
-        265.3699999999996,
-        269.8799999999996,
-        274.3899999999996,
-        279.3099999999996,
-        284.2299999999996,
-        289.14999999999964,
-        294.06999999999965,
-        298.98999999999967,
-        303.9099999999997,
-        308.8299999999997,
-        314.0299999999997,
-        319.2299999999997,
-        324.42999999999967,
-        329.62999999999965,
-        334.82999999999964,
-        340.02999999999963,
-        345.2299999999996,
-        350.4299999999996,
-        355.6299999999996,
-        360.8299999999996,
-        366.0299999999996,
-        371.22999999999956,
-        376.42999999999955,
-        381.62999999999954,
-        386.82999999999953,
-        392.0299999999995,
-        297.2299999999995,
-        302.4299999999995,
-        308.03999999999945,
-        313.6499999999994,
-        319.25999999999937,
-        324.8699999999993,
-        330.4799999999993,
-        336.08999999999924,
-        341.6999999999992,
-        347.30999999999915,
-        352.9199999999991,
-        356.1799999999994,
-        356.45999999999935,
-        356.7399999999993,
-        361.3099999999993,
-        365.8799999999993,
-        370.4499999999993,
-        375.0199999999993,
-        379.5899999999993,
-        384.1599999999993,
-        388.7299999999993,
-        393.2999999999993,
-        396.6999999999992,
-        401.2699999999992,
-        405.8399999999992,
-        410.4099999999992,
-        414.97999999999917,
-        419.87999999999914,
-        424.7799999999991,
-        429.6799999999991,
-        434.5799999999991,
-        439.47999999999905,
-        444.37999999999903,
-        449.279999999999,
-        454.179999999999,
-        459.07999999999896,
-        463.97999999999894,
-        468.8799999999989,
-        473.7799999999989,
-        478.67999999999887,
-        483.57999999999885,
-        488.4799999999988,
-        493.3799999999988,
-        497.57999999999873,
-        502.4799999999987,
-        507.3799999999987,
-        512.2799999999986,
-        517.1799999999986,
-        522.0799999999986,
-        526.9799999999985,
-        31.879999999998518,
-        36.779999999998516,
-        42.00999999999852,
-        47.239999999998524,
-        52.46999999999853,
-        57.69999999999853,
-        62.929999999998536,
-        68.15999999999853,
-        73.38999999999854,
-        78.61999999999854,
-        83.84999999999854,
-        89.07999999999855,
-        94.30999999999855,
-        98.42999999999851,
-        98.70999999999852,
-        98.98999999999852,
-        99.26999999999852,
-        99.54999999999852,
-        99.82999999999852,
-        100.10999999999852,
-        100.38999999999852,
-        100.66999999999852,
-        100.94999999999852,
-        101.22999999999853,
-        101.50999999999853,
-        101.78999999999853,
-        102.06999999999853,
-        102.34999999999853,
-        102.62999999999853,
-        102.90999999999853,
-        103.18999999999853,
-        103.46999999999854,
-        103.74999999999854,
-        104.02999999999854,
-        104.30999999999854,
-        104.58999999999854,
-        104.86999999999854,
-        105.14999999999854,
-        105.42999999999854,
-        105.70999999999854,
-        105.98999999999855,
-        106.26999999999855,
-        106.54999999999855,
-        106.82999999999855,
-        107.10999999999855,
-        107.38999999999855,
-        107.66999999999855,
-        107.94999999999855,
-        108.22999999999855,
-        108.50999999999856,
-        108.78999999999856,
-        109.06999999999856,
-        109.34999999999856,
-        109.62999999999856,
-        109.90999999999856,
-        110.18999999999856,
-        110.46999999999856,
-        110.74999999999856,
-        111.02999999999857,
-        111.30999999999857,
-        111.58999999999857,
-        111.86999999999857,
-        112.14999999999857,
-        112.42999999999857,
-        112.70999999999857,
-        112.98999999999857,
-        113.26999999999857,
-        113.54999999999858,
-        113.82999999999858,
-        114.10999999999858,
-        114.38999999999858,
-        114.66999999999858,
-        114.94999999999858,
-        115.22999999999858,
-        115.50999999999858,
-        115.78999999999859,
-        116.06999999999859,
-        116.34999999999859,
-        116.62999999999859,
-        116.90999999999859,
-        117.18999999999859,
-        117.46999999999859,
-        117.7499999999986,
-        118.0299999999986,
-        118.3099999999986,
-        118.5899999999986,
-        118.8699999999986,
-        119.1499999999986,
-        119.4299999999986,
-        119.7099999999986,
-        119.9899999999986,
-        120.2699999999986,
-        120.5499999999986,
-        120.8299999999986,
-        121.1099999999986,
-        121.38999999999861,
-        121.66999999999861,
-        121.94999999999861,
-        122.22999999999861,
-        122.50999999999861,
-        122.78999999999861,
-        123.06999999999861,
-        123.34999999999862,
-        123.62999999999862,
-        123.90999999999862,
-        124.18999999999862,
-        124.46999999999862,
-        124.74999999999862,
-        125.02999999999862,
-        125.30999999999862,
-        125.58999999999862,
-        125.86999999999863,
-        126.14999999999863,
-        126.42999999999863,
-        126.70999999999863,
-        126.98999999999863,
-        127.26999999999863,
-        127.54999999999863,
-        127.82999999999863,
-        128.10999999999862,
-        128.38999999999862,
-        128.66999999999862,
-        128.94999999999862,
-        129.22999999999863,
-        129.50999999999863
       ],
-      "gold": [
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100,
-        100
+      "vil-2": [
+        {
+          "actions": [
+            {
+              "action_type": "gather",
+              "id": "vil-2-action-2",
+              "params": {
+                "resource": "farm"
+              },
+              "priority": 0,
+              "target": null
+            }
+          ],
+          "id": "step-2",
+          "trigger": "on_creation"
+        }
       ],
-      "population": [
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        5,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        15,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20,
-        20
-      ],
-      "stone": [
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200,
-        200
-      ],
-      "wood": [
-        200,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        140,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40,
-        40.39,
-        40.78,
-        41.17,
-        41.56,
-        41.95,
-        42.34,
-        42.730000000000004,
-        43.120000000000005,
-        43.510000000000005,
-        43.900000000000006,
-        44.68000000000001,
-        45.46000000000001,
-        46.24000000000001,
-        47.02000000000001,
-        47.80000000000001,
-        48.58000000000001,
-        49.360000000000014,
-        50.140000000000015,
-        50.920000000000016,
-        51.70000000000002,
-        52.48000000000002,
-        53.26000000000002,
-        54.04000000000002,
-        54.82000000000002,
-        55.60000000000002,
-        56.380000000000024,
-        57.160000000000025,
-        57.940000000000026,
-        58.72000000000003,
-        59.50000000000003,
-        60.28000000000003,
-        61.06000000000003,
-        61.84000000000003,
-        62.62000000000003,
-        63.400000000000034,
-        64.18000000000004,
-        64.96000000000004,
-        65.74000000000004,
-        66.52000000000004,
-        67.30000000000004,
-        68.08000000000004,
-        68.86000000000004,
-        69.64000000000004,
-        70.42000000000004,
-        71.20000000000005,
-        71.98000000000005,
-        72.76000000000005,
-        73.54000000000005,
-        74.32000000000005,
-        75.10000000000005,
-        75.88000000000005,
-        76.66000000000005,
-        77.44000000000005,
-        78.22000000000006,
-        79.00000000000006,
-        79.78000000000006,
-        80.56000000000006,
-        81.34000000000006,
-        82.12000000000006,
-        82.90000000000006,
-        53.680000000000064,
-        54.460000000000065,
-        55.240000000000066,
-        56.02000000000007,
-        56.80000000000007,
-        57.58000000000007,
-        58.36000000000007,
-        59.14000000000007,
-        59.92000000000007,
-        60.700000000000074,
-        61.480000000000075,
-        62.260000000000076,
-        63.04000000000008,
-        63.82000000000008,
-        64.60000000000008,
-        65.38000000000008,
-        66.16000000000008,
-        66.94000000000008,
-        67.72000000000008,
-        68.50000000000009,
-        69.28000000000009,
-        70.06000000000009,
-        70.84000000000009,
-        71.62000000000009,
-        72.40000000000009,
-        73.18000000000009,
-        73.9600000000001,
-        74.7400000000001,
-        75.5200000000001,
-        76.3000000000001,
-        77.0800000000001,
-        77.8600000000001,
-        78.6400000000001,
-        79.4200000000001,
-        80.2000000000001,
-        80.9800000000001,
-        81.7600000000001,
-        82.5400000000001,
-        83.3200000000001,
-        84.10000000000011,
-        84.88000000000011,
-        85.66000000000011,
-        86.44000000000011,
-        87.22000000000011,
-        88.00000000000011,
-        88.78000000000011,
-        89.56000000000012,
-        90.34000000000012,
-        91.12000000000012,
-        91.90000000000012,
-        92.68000000000012,
-        93.46000000000012,
-        94.24000000000012,
-        95.02000000000012,
-        95.80000000000013,
-        96.58000000000013,
-        97.36000000000013,
-        98.14000000000013,
-        98.92000000000013,
-        99.70000000000013,
-        0.4800000000001319,
-        1.260000000000132,
-        2.040000000000132,
-        2.8200000000001317,
-        3.600000000000132,
-        4.380000000000132,
-        5.1600000000001325,
-        5.940000000000133,
-        6.720000000000133,
-        7.500000000000133,
-        8.280000000000133,
-        9.060000000000132,
-        9.840000000000131,
-        10.62000000000013,
-        11.40000000000013,
-        12.18000000000013,
-        12.960000000000129,
-        13.740000000000128,
-        14.520000000000127,
-        15.300000000000127,
-        16.080000000000126,
-        16.860000000000127,
-        17.64000000000013,
-        18.42000000000013,
-        19.20000000000013,
-        19.980000000000132,
-        20.760000000000133,
-        21.540000000000134,
-        22.320000000000135,
-        23.100000000000136,
-        23.880000000000138,
-        24.66000000000014,
-        25.44000000000014,
-        26.22000000000014,
-        27.000000000000142,
-        27.780000000000143,
-        28.560000000000144,
-        29.340000000000146,
-        30.120000000000147,
-        30.900000000000148,
-        31.68000000000015,
-        32.46000000000015,
-        33.24000000000015,
-        34.02000000000015,
-        34.80000000000015,
-        35.580000000000155,
-        36.360000000000156,
-        37.14000000000016,
-        37.92000000000016,
-        38.70000000000016,
-        39.48000000000016,
-        40.26000000000016,
-        41.04000000000016,
-        41.820000000000164,
-        42.600000000000165,
-        43.380000000000166,
-        44.16000000000017,
-        44.94000000000017,
-        45.72000000000017,
-        46.50000000000017,
-        47.28000000000017,
-        48.06000000000017,
-        48.840000000000174,
-        49.620000000000175,
-        50.400000000000176,
-        51.18000000000018,
-        51.96000000000018,
-        52.74000000000018,
-        53.52000000000018,
-        54.30000000000018,
-        55.08000000000018,
-        55.860000000000184,
-        56.640000000000185,
-        57.420000000000186,
-        58.20000000000019,
-        58.98000000000019,
-        59.76000000000019,
-        60.54000000000019,
-        61.32000000000019,
-        62.10000000000019,
-        62.880000000000194,
-        63.660000000000196,
-        64.4400000000002,
-        65.2200000000002,
-        66.0000000000002,
-        66.7800000000002,
-        67.5600000000002,
-        68.3400000000002,
-        69.1200000000002,
-        69.9000000000002,
-        70.6800000000002,
-        71.4600000000002,
-        72.24000000000021,
-        73.02000000000021,
-        73.80000000000021,
-        74.58000000000021,
-        75.36000000000021,
-        76.14000000000021,
-        76.92000000000021,
-        77.70000000000022,
-        78.48000000000022,
-        79.26000000000022,
-        80.04000000000022,
-        80.82000000000022,
-        81.60000000000022,
-        82.38000000000022,
-        83.16000000000022,
-        83.94000000000023,
-        84.72000000000023,
-        85.50000000000023,
-        86.28000000000023,
-        87.06000000000023,
-        87.84000000000023,
-        88.62000000000023,
-        89.40000000000023,
-        90.18000000000023,
-        90.96000000000024,
-        91.74000000000024,
-        92.52000000000024,
-        93.30000000000024,
-        94.08000000000024,
-        94.86000000000024,
-        95.64000000000024,
-        96.42000000000024,
-        97.20000000000024,
-        97.98000000000025,
-        98.76000000000025,
-        99.54000000000025,
-        100.32000000000025,
-        101.10000000000025,
-        101.88000000000025,
-        102.66000000000025,
-        103.44000000000025,
-        104.22000000000025,
-        105.00000000000026,
-        105.78000000000026,
-        106.56000000000026,
-        107.34000000000026,
-        108.12000000000026,
-        108.90000000000026,
-        109.68000000000026,
-        110.46000000000026,
-        111.24000000000026,
-        112.02000000000027,
-        112.80000000000027,
-        113.58000000000027,
-        114.36000000000027,
-        115.14000000000027,
-        115.92000000000027,
-        116.70000000000027,
-        117.48000000000027,
-        118.26000000000028,
-        119.04000000000028,
-        119.82000000000028,
-        120.60000000000028,
-        121.38000000000028,
-        122.16000000000028,
-        122.94000000000028,
-        123.72000000000028,
-        124.50000000000028,
-        125.28000000000029,
-        126.06000000000029,
-        126.84000000000029,
-        127.62000000000029,
-        128.4000000000003,
-        129.1800000000003,
-        129.9600000000003,
-        130.7400000000003,
-        131.5200000000003,
-        132.3000000000003,
-        133.0800000000003,
-        133.8600000000003,
-        134.6400000000003,
-        135.4200000000003,
-        136.2000000000003,
-        136.9800000000003,
-        137.7600000000003,
-        138.5400000000003,
-        139.3200000000003,
-        140.1000000000003,
-        140.8800000000003,
-        141.6600000000003,
-        142.4400000000003,
-        143.2200000000003,
-        144.0000000000003,
-        144.7800000000003,
-        145.56000000000031,
-        146.34000000000032,
-        147.12000000000032,
-        147.90000000000032,
-        148.68000000000032,
-        149.46000000000032,
-        150.24000000000032,
-        151.02000000000032,
-        151.80000000000032,
-        152.58000000000033,
-        153.36000000000033,
-        154.14000000000033,
-        154.92000000000033,
-        155.70000000000033,
-        156.48000000000033,
-        157.26000000000033,
-        158.04000000000033,
-        158.82000000000033,
-        159.60000000000034,
-        160.38000000000034,
-        161.16000000000034,
-        161.94000000000034,
-        162.72000000000034,
-        163.50000000000034,
-        164.28000000000034,
-        165.06000000000034,
-        165.84000000000034,
-        166.62000000000035,
-        167.40000000000035,
-        168.18000000000035,
-        168.96000000000035,
-        169.74000000000035,
-        170.52000000000035,
-        171.30000000000035,
-        172.08000000000035,
-        172.86000000000035,
-        173.64000000000036,
-        174.42000000000036,
-        175.20000000000036,
-        175.98000000000036,
-        176.76000000000036,
-        177.54000000000036,
-        178.32000000000036,
-        179.10000000000036,
-        179.88000000000036,
-        180.66000000000037,
-        181.44000000000037,
-        182.22000000000037,
-        183.00000000000037,
-        183.78000000000037,
-        184.56000000000037,
-        185.34000000000037,
-        186.12000000000037,
-        186.90000000000038,
-        187.68000000000038
+      "vil-3": [
+        {
+          "actions": [
+            {
+              "action_type": "gather",
+              "id": "vil-3-action-3",
+              "params": {
+                "resource": "farm"
+              },
+              "priority": 0,
+              "target": null
+            }
+          ],
+          "id": "step-3",
+          "trigger": "on_creation"
+        }
       ]
     },
-    "time": [
-      0,
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17,
-      18,
-      19,
-      20,
-      21,
-      22,
-      23,
-      24,
-      25,
-      26,
-      27,
-      28,
-      29,
-      30,
-      31,
-      32,
-      33,
-      34,
-      35,
-      36,
-      37,
-      38,
-      39,
-      40,
-      41,
-      42,
-      43,
-      44,
-      45,
-      46,
-      47,
-      48,
-      49,
-      50,
-      51,
-      52,
-      53,
-      54,
-      55,
-      56,
-      57,
-      58,
-      59,
-      60,
-      61,
-      62,
-      63,
-      64,
-      65,
-      66,
-      67,
-      68,
-      69,
-      70,
-      71,
-      72,
-      73,
-      74,
-      75,
-      76,
-      77,
-      78,
-      79,
-      80,
-      81,
-      82,
-      83,
-      84,
-      85,
-      86,
-      87,
-      88,
-      89,
-      90,
-      91,
-      92,
-      93,
-      94,
-      95,
-      96,
-      97,
-      98,
-      99,
-      100,
-      101,
-      102,
-      103,
-      104,
-      105,
-      106,
-      107,
-      108,
-      109,
-      110,
-      111,
-      112,
-      113,
-      114,
-      115,
-      116,
-      117,
-      118,
-      119,
-      120,
-      121,
-      122,
-      123,
-      124,
-      125,
-      126,
-      127,
-      128,
-      129,
-      130,
-      131,
-      132,
-      133,
-      134,
-      135,
-      136,
-      137,
-      138,
-      139,
-      140,
-      141,
-      142,
-      143,
-      144,
-      145,
-      146,
-      147,
-      148,
-      149,
-      150,
-      151,
-      152,
-      153,
-      154,
-      155,
-      156,
-      157,
-      158,
-      159,
-      160,
-      161,
-      162,
-      163,
-      164,
-      165,
-      166,
-      167,
-      168,
-      169,
-      170,
-      171,
-      172,
-      173,
-      174,
-      175,
-      176,
-      177,
-      178,
-      179,
-      180,
-      181,
-      182,
-      183,
-      184,
-      185,
-      186,
-      187,
-      188,
-      189,
-      190,
-      191,
-      192,
-      193,
-      194,
-      195,
-      196,
-      197,
-      198,
-      199,
-      200,
-      201,
-      202,
-      203,
-      204,
-      205,
-      206,
-      207,
-      208,
-      209,
-      210,
-      211,
-      212,
-      213,
-      214,
-      215,
-      216,
-      217,
-      218,
-      219,
-      220,
-      221,
-      222,
-      223,
-      224,
-      225,
-      226,
-      227,
-      228,
-      229,
-      230,
-      231,
-      232,
-      233,
-      234,
-      235,
-      236,
-      237,
-      238,
-      239,
-      240,
-      241,
-      242,
-      243,
-      244,
-      245,
-      246,
-      247,
-      248,
-      249,
-      250,
-      251,
-      252,
-      253,
-      254,
-      255,
-      256,
-      257,
-      258,
-      259,
-      260,
-      261,
-      262,
-      263,
-      264,
-      265,
-      266,
-      267,
-      268,
-      269,
-      270,
-      271,
-      272,
-      273,
-      274,
-      275,
-      276,
-      277,
-      278,
-      279,
-      280,
-      281,
-      282,
-      283,
-      284,
-      285,
-      286,
-      287,
-      288,
-      289,
-      290,
-      291,
-      292,
-      293,
-      294,
-      295,
-      296,
-      297,
-      298,
-      299,
-      300,
-      301,
-      302,
-      303,
-      304,
-      305,
-      306,
-      307,
-      308,
-      309,
-      310,
-      311,
-      312,
-      313,
-      314,
-      315,
-      316,
-      317,
-      318,
-      319,
-      320,
-      321,
-      322,
-      323,
-      324,
-      325,
-      326,
-      327,
-      328,
-      329,
-      330,
-      331,
-      332,
-      333,
-      334,
-      335,
-      336,
-      337,
-      338,
-      339,
-      340,
-      341,
-      342,
-      343,
-      344,
-      345,
-      346,
-      347,
-      348,
-      349,
-      350,
-      351,
-      352,
-      353,
-      354,
-      355,
-      356,
-      357,
-      358,
-      359,
-      360,
-      361,
-      362,
-      363,
-      364,
-      365,
-      366,
-      367,
-      368,
-      369,
-      370,
-      371,
-      372,
-      373,
-      374,
-      375,
-      376,
-      377,
-      378,
-      379,
-      380,
-      381,
-      382,
-      383,
-      384,
-      385,
-      386,
-      387,
-      388,
-      389,
-      390,
-      391,
-      392,
-      393,
-      394,
-      395,
-      396,
-      397,
-      398,
-      399,
-      400,
-      401,
-      402,
-      403,
-      404,
-      405,
-      406,
-      407,
-      408,
-      409,
-      410,
-      411,
-      412,
-      413,
-      414,
-      415,
-      416,
-      417,
-      418,
-      419,
-      420,
-      421,
-      422,
-      423,
-      424,
-      425,
-      426,
-      427,
-      428,
-      429,
-      430,
-      431,
-      432,
-      433,
-      434,
-      435,
-      436,
-      437,
-      438,
-      439,
-      440,
-      441,
-      442,
-      443,
-      444,
-      445,
-      446,
-      447,
-      448,
-      449,
-      450,
-      451,
-      452,
-      453,
-      454,
-      455,
-      456,
-      457,
-      458,
-      459,
-      460,
-      461,
-      462,
-      463,
-      464,
-      465,
-      466,
-      467,
-      468,
-      469,
-      470,
-      471,
-      472,
-      473,
-      474,
-      475,
-      476,
-      477,
-      478,
-      479,
-      480,
-      481,
-      482,
-      483,
-      484,
-      485,
-      486,
-      487,
-      488,
-      489,
-      490,
-      491,
-      492,
-      493,
-      494,
-      495,
-      496,
-      497,
-      498,
-      499
-    ],
+    "map_data": {
+      "name": "Arabia -  4 Deer",
+      "resources": [
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "wood",
+          "tiles": 1000
+        },
+        {
+          "dist": [
+            8,
+            15
+          ],
+          "name": "berries",
+          "tiles": 7
+        },
+        {
+          "dist": [
+            12,
+            20
+          ],
+          "name": "deer",
+          "tiles": 4
+        },
+        {
+          "dist": [
+            8,
+            15
+          ],
+          "name": "boar",
+          "tiles": 1
+        },
+        {
+          "dist": [
+            8,
+            15
+          ],
+          "name": "boar",
+          "tiles": 1
+        },
+        {
+          "dist": [
+            8,
+            15
+          ],
+          "name": "forage",
+          "tiles": 7
+        },
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "gold",
+          "tiles": 7
+        },
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "gold",
+          "tiles": 4
+        },
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "gold",
+          "tiles": 4
+        },
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "stone",
+          "tiles": 5
+        },
+        {
+          "dist": [
+            10,
+            15
+          ],
+          "name": "stone",
+          "tiles": 4
+        },
+        {
+          "dist": [
+            8,
+            12
+          ],
+          "name": "sheep",
+          "tiles": 4
+        },
+        {
+          "dist": [
+            14,
+            30
+          ],
+          "name": "sheep",
+          "tiles": 2
+        },
+        {
+          "dist": [
+            14,
+            30
+          ],
+          "name": "sheep",
+          "tiles": 2
+        }
+      ],
+      "startingRes": {
+        "food": 200,
+        "gold": 100,
+        "stone": 200,
+        "wood": 200
+      },
+      "startingUnits": [
+        {
+          "count": 3,
+          "name": "villager"
+        },
+        {
+          "count": 1,
+          "name": "town center"
+        },
+        {
+          "count": 1,
+          "name": "scout"
+        }
+      ]
+    },
+    "max_time": 180,
+    "starting_state": {
+      "food": 200,
+      "gold": 100,
+      "scout": true,
+      "stone": 200,
+      "tc": true,
+      "villagers": 3,
+      "wood": 200
+    },
     "units": {
-      "House-1": {
-        "timeline": [
-          {
-            "data": {
-              "building_type": "House"
-            },
-            "end": 18.75,
-            "kind": "build",
-            "start": 0,
-            "target": "House-1"
-          }
-        ],
-        "type": "House"
-      },
-      "House-3": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 199,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "data": {
-              "building_type": "House"
-            },
-            "end": 224,
-            "kind": "build",
-            "start": 199,
-            "target": "House-3"
-          }
-        ],
-        "type": "House"
-      },
-      "House-4": {
-        "timeline": [
-          {
-            "data": {
-              "building_type": "House"
-            },
-            "end": 25,
-            "kind": "build",
-            "start": 0,
-            "target": "House-4"
-          }
-        ],
-        "type": "House"
-      },
-      "LumberCamp-1": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 99,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "data": {
-              "building_type": "LumberCamp"
-            },
-            "end": 134,
-            "kind": "build",
-            "start": 99,
-            "target": "LumberCamp-1"
-          }
-        ],
-        "type": "LumberCamp"
-      },
-      "Mill-1": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 259,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "data": {
-              "building_type": "Mill"
-            },
-            "end": 294,
-            "kind": "build",
-            "start": 259,
-            "target": "Mill-1"
-          }
-        ],
-        "type": "Mill"
-      },
       "TC-1": {
-        "timeline": [
-          {
-            "action_id": "TC-1-action-2",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 25,
-            "kind": "produce",
-            "start": 0,
-            "target": "work-TC-1-0-TC-1-action-2"
-          },
-          {
-            "action_id": "TC-1-action-13",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 50,
-            "kind": "produce",
-            "start": 25,
-            "target": "work-TC-1-25-TC-1-action-13"
-          },
-          {
-            "action_id": "TC-1-action-16",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 75,
-            "kind": "produce",
-            "start": 50,
-            "target": "work-TC-1-50-TC-1-action-16"
-          },
-          {
-            "action_id": "TC-1-action-22",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 100,
-            "kind": "produce",
-            "start": 75,
-            "target": "work-TC-1-75-TC-1-action-22"
-          },
-          {
-            "action_id": "TC-1-action-23",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 125,
-            "kind": "produce",
-            "start": 100,
-            "target": "work-TC-1-100-TC-1-action-23"
-          },
-          {
-            "action_id": "TC-1-action-34",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 150,
-            "kind": "produce",
-            "start": 125,
-            "target": "work-TC-1-125-TC-1-action-34"
-          },
-          {
-            "action_id": "TC-1-action-35",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 175,
-            "kind": "produce",
-            "start": 150,
-            "target": "work-TC-1-150-TC-1-action-35"
-          },
-          {
-            "action_id": "TC-1-action-54",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 200,
-            "kind": "produce",
-            "start": 175,
-            "target": "work-TC-1-175-TC-1-action-54"
-          },
-          {
-            "action_id": "TC-1-action-55",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 225,
-            "kind": "produce",
-            "start": 200,
-            "target": "work-TC-1-200-TC-1-action-55"
-          },
-          {
-            "action_id": "TC-1-action-84",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 250,
-            "kind": "produce",
-            "start": 225,
-            "target": "work-TC-1-225-TC-1-action-84"
-          },
-          {
-            "action_id": "TC-1-action-85",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 275,
-            "kind": "produce",
-            "start": 250,
-            "target": "work-TC-1-250-TC-1-action-85"
-          },
-          {
-            "action_id": "TC-1-action-105",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 300,
-            "kind": "produce",
-            "start": 275,
-            "target": "work-TC-1-275-TC-1-action-105"
-          },
-          {
-            "action_id": "TC-1-action-106",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 325,
-            "kind": "produce",
-            "start": 300,
-            "target": "work-TC-1-300-TC-1-action-106"
-          },
-          {
-            "action_id": "TC-1-action-111",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 350,
-            "kind": "produce",
-            "start": 325,
-            "target": "work-TC-1-325-TC-1-action-111"
-          },
-          {
-            "action_id": "TC-1-action-112",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-1",
-              "_work_created": true,
-              "unit_type": "Villager"
-            },
-            "end": 375,
-            "kind": "produce",
-            "start": 350,
-            "target": "work-TC-1-350-TC-1-action-112"
-          },
-          {
-            "action_id": "TC-1-action-170",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "TC-1-action-39",
-              "tech": "Feudal"
-            },
-            "end": 505,
-            "kind": "research",
-            "start": 375,
-            "target": null
-          }
-        ],
         "type": "TownCenter"
       },
       "scout-1": {
-        "timeline": [
-          {
-            "action_id": "scout-1-action-1",
-            "data": {
-              "_instruction_id": "scout-1-action-10",
-              "_last_discovery_time": 10,
-              "_original_scout_start": 0,
-              "_sheep_discovered_count": 4
-            },
-            "end": 10,
-            "kind": "scout",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-1",
-            "data": {
-              "sheep_id": "sheep-1"
-            },
-            "end": 10,
-            "kind": "discovered_sheep",
-            "start": 10,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-2",
-            "data": {
-              "sheep_id": "sheep-2"
-            },
-            "end": 10,
-            "kind": "discovered_sheep",
-            "start": 10,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-3",
-            "data": {
-              "sheep_id": "sheep-3"
-            },
-            "end": 10,
-            "kind": "discovered_sheep",
-            "start": 10,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-4",
-            "data": {
-              "sheep_id": "sheep-4"
-            },
-            "end": 10,
-            "kind": "discovered_sheep",
-            "start": 10,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "scout-1-scout-5",
-            "data": {
-              "_last_discovery_time": 100,
-              "_original_scout_start": 0,
-              "_sheep_discovered_count": 6
-            },
-            "end": 100,
-            "kind": "scout",
-            "start": 10,
-            "target": null
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-5",
-            "data": {
-              "sheep_id": "sheep-5"
-            },
-            "end": 100,
-            "kind": "discovered_sheep",
-            "start": 100,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "scout-1-discovered-sheep-6",
-            "data": {
-              "sheep_id": "sheep-6"
-            },
-            "end": 100,
-            "kind": "discovered_sheep",
-            "start": 100,
-            "target": "sheep-6"
-          },
-          {
-            "action_id": "scout-1-scout-30",
-            "data": {
-              "_original_scout_start": 0,
-              "_sheep_discovered_count": 6
-            },
-            "end": null,
-            "kind": "scout",
-            "start": 100,
-            "target": null
-          }
-        ],
         "type": "scout"
       },
       "vil-1": {
-        "timeline": [
-          {
-            "action_id": "vil-1-action-3",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "vil-1-action-1",
-              "_target_building_id": "House-1",
-              "_work_created": true,
-              "building_type": "House",
-              "target": "House-1"
-            },
-            "end": 18.75,
-            "kind": "build",
-            "start": 0,
-            "target": "House-1"
-          },
-          {
-            "action_id": "vil-1-walking-7",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 22,
-            "kind": "walking",
-            "start": 19,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-1-action-7",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 22,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-1-action-24",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-1-action-36",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-1-action-46",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-1-walking-61",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-1-action-61",
-            "data": {
-              "_instruction_id": "vil-1-action-2",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-1-action-73",
-            "data": {
-              "_instruction_id": "vil-1-action-2",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-1-action-93",
-            "data": {
-              "_instruction_id": "vil-1-action-2",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-1-walking-113",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-1-action-113",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-1-action-139",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-1-action-154",
-            "data": {
-              "_instruction_id": "vil-1-action-3",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-10": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 174,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-10-walking-52",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 177,
-            "kind": "walking",
-            "start": 174,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-10-action-52",
-            "data": {
-              "_instruction_id": "vil-10-action-23",
-              "resource": "sheep"
-            },
-            "end": 179,
-            "kind": "gather",
-            "start": 177,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-10-walking-56",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 182,
-            "kind": "walking",
-            "start": 179,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-10-action-56",
-            "data": {
-              "_instruction_id": "vil-10-action-22",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 182,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-10-action-60",
-            "data": {
-              "_instruction_id": "vil-10-action-22",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 182,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-10-action-100",
-            "data": {
-              "_instruction_id": "vil-10-action-22",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-10-walking-127",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-10-action-127",
-            "data": {
-              "_instruction_id": "vil-10-action-23",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-10-action-146",
-            "data": {
-              "_instruction_id": "vil-10-action-23",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-10-action-161",
-            "data": {
-              "_instruction_id": "vil-10-action-23",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-11": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 199,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-11-action-79",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "vil-11-action-27",
-              "_target_building_id": "House-3",
-              "_work_created": true,
-              "building_type": "House",
-              "target": "House-3"
-            },
-            "end": 224,
-            "kind": "build",
-            "start": 199,
-            "target": "House-3"
-          },
-          {
-            "action_id": "vil-11-walking-81",
-            "data": {
-              "resource": "berries"
-            },
-            "end": 239,
-            "kind": "walking",
-            "start": 224,
-            "target": "berries-1"
-          },
-          {
-            "action_id": "vil-11-action-81",
-            "data": {
-              "_instruction_id": "vil-11-action-34",
-              "resource": "berries"
-            },
-            "end": 259,
-            "kind": "gather",
-            "start": 239,
-            "target": "berries-1"
-          },
-          {
-            "action_id": "vil-11-action-83",
-            "data": {
-              "_instruction_id": "vil-11-action-34",
-              "resource": "berries"
-            },
-            "end": 259,
-            "kind": "gather",
-            "start": 239,
-            "target": "berries-1"
-          },
-          {
-            "action_id": "vil-11-action-90",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "vil-11-action-33",
-              "_target_building_id": "Mill-1",
-              "_work_created": true,
-              "building_type": "Mill",
-              "target": "Mill-1"
-            },
-            "end": 294,
-            "kind": "build",
-            "start": 259,
-            "target": "Mill-1"
-          },
-          {
-            "action_id": "vil-11-walking-91",
-            "data": {
-              "resource": "berries"
-            },
-            "end": 309,
-            "kind": "walking",
-            "start": 294,
-            "target": "berries-1"
-          },
-          {
-            "action_id": "vil-11-action-91",
-            "data": {
-              "_instruction_id": "vil-11-action-34",
-              "resource": "berries"
-            },
-            "end": null,
-            "kind": "gather",
-            "start": 309,
-            "target": "berries-1"
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-12": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 224,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-12-action-80",
-            "data": {
-              "_instruction_id": "vil-12-action-30"
-            },
-            "end": 254,
-            "kind": "lure_boar",
-            "start": 224,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-12-walking-88",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 257,
-            "kind": "walking",
-            "start": 254,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-12-action-88",
-            "data": {
-              "_instruction_id": "vil-12-action-31",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 257,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-12-action-101",
-            "data": {
-              "_instruction_id": "vil-12-action-31",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-12-walking-129",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-12-action-129",
-            "data": {
-              "_instruction_id": "vil-12-action-32",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-12-action-147",
-            "data": {
-              "_instruction_id": "vil-12-action-32",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-12-action-162",
-            "data": {
-              "_instruction_id": "vil-12-action-32",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-13": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 249,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-13-walking-86",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 252,
-            "kind": "walking",
-            "start": 249,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-13-action-86",
-            "data": {
-              "_instruction_id": "vil-13-action-35",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 252,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-13-action-102",
-            "data": {
-              "_instruction_id": "vil-13-action-35",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-13-walking-131",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-13-action-131",
-            "data": {
-              "_instruction_id": "vil-13-action-36",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-13-action-148",
-            "data": {
-              "_instruction_id": "vil-13-action-36",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-13-action-163",
-            "data": {
-              "_instruction_id": "vil-13-action-36",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-14": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 274,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-14-walking-103",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 277,
-            "kind": "walking",
-            "start": 274,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-14-action-103",
-            "data": {
-              "_instruction_id": "vil-14-action-37",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 277,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-14-walking-133",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-14-action-133",
-            "data": {
-              "_instruction_id": "vil-14-action-38",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-14-action-149",
-            "data": {
-              "_instruction_id": "vil-14-action-38",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-14-action-164",
-            "data": {
-              "_instruction_id": "vil-14-action-38",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-15": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 299,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-15-walking-107",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 302,
-            "kind": "walking",
-            "start": 299,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-15-action-107",
-            "data": {
-              "_instruction_id": "vil-15-action-40",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 302,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-15-walking-135",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-15-action-135",
-            "data": {
-              "_instruction_id": "vil-15-action-41",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-15-action-150",
-            "data": {
-              "_instruction_id": "vil-15-action-41",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-15-action-165",
-            "data": {
-              "_instruction_id": "vil-15-action-41",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-16": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 324,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-16-walking-109",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 327,
-            "kind": "walking",
-            "start": 324,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-16-action-109",
-            "data": {
-              "_instruction_id": "vil-16-action-42",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 327,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-16-walking-137",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-16-action-137",
-            "data": {
-              "_instruction_id": "vil-16-action-43",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-16-action-151",
-            "data": {
-              "_instruction_id": "vil-16-action-43",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-16-action-166",
-            "data": {
-              "_instruction_id": "vil-16-action-43",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-17": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 349,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-17-walking-152",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 352,
-            "kind": "walking",
-            "start": 349,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-17-action-152",
-            "data": {
-              "_instruction_id": "vil-17-action-45",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 352,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-17-action-167",
-            "data": {
-              "_instruction_id": "vil-17-action-45",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-18": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 374,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-18-walking-168",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 377,
-            "kind": "walking",
-            "start": 374,
-            "target": "sheep-6"
-          },
-          {
-            "action_id": "vil-18-action-168",
-            "data": {
-              "_instruction_id": "vil-18-action-47",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 377,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
         "type": "villager"
       },
       "vil-2": {
-        "timeline": [
-          {
-            "action_id": "vil-2-action-4",
-            "data": {
-              "_cost_paid": false,
-              "_instruction_id": "vil-2-action-3",
-              "_target_building_id": "House-1",
-              "_work_created": true,
-              "building_type": "House",
-              "target": "House-1"
-            },
-            "end": 18.75,
-            "kind": "build",
-            "start": 0,
-            "target": "House-1"
-          },
-          {
-            "action_id": "vil-2-walking-9",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 22,
-            "kind": "walking",
-            "start": 19,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-2-action-9",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 22,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-2-action-25",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-2-action-37",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-2-action-47",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-2-walking-63",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-2-action-63",
-            "data": {
-              "_instruction_id": "vil-2-action-5",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-2-action-74",
-            "data": {
-              "_instruction_id": "vil-2-action-5",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-2-action-94",
-            "data": {
-              "_instruction_id": "vil-2-action-5",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-2-walking-115",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-2-action-115",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-2-action-140",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-2-action-155",
-            "data": {
-              "_instruction_id": "vil-2-action-6",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
         "type": "villager"
       },
       "vil-3": {
-        "timeline": [
-          {
-            "action_id": "vil-3-action-5",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "vil-3-action-2",
-              "_target_building_id": "House-4",
-              "_work_created": true,
-              "building_type": "House",
-              "target": "House-4"
-            },
-            "end": 25,
-            "kind": "build",
-            "start": 0,
-            "target": "House-4"
-          },
-          {
-            "action_id": "vil-3-walking-14",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 28,
-            "kind": "walking",
-            "start": 25,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-3-action-14",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 28,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-3-action-17",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 28,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-3-action-26",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-3-action-38",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-3-action-48",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-3-walking-65",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-3-action-65",
-            "data": {
-              "_instruction_id": "vil-3-action-7",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-3-action-75",
-            "data": {
-              "_instruction_id": "vil-3-action-7",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-3-action-95",
-            "data": {
-              "_instruction_id": "vil-3-action-7",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-3-walking-117",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-3-action-117",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-3-action-141",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-3-action-156",
-            "data": {
-              "_instruction_id": "vil-3-action-8",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-4": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 24,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-4-walking-11",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 27,
-            "kind": "walking",
-            "start": 24,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-4-action-11",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 27,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-4-action-27",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-4-action-39",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-4-action-49",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-4-walking-67",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-4-action-67",
-            "data": {
-              "_instruction_id": "vil-4-action-11",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-4-action-76",
-            "data": {
-              "_instruction_id": "vil-4-action-11",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-4-action-96",
-            "data": {
-              "_instruction_id": "vil-4-action-11",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-4-walking-119",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-4-action-119",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-4-action-142",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-4-action-157",
-            "data": {
-              "_instruction_id": "vil-4-action-12",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-5": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 49,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-5-walking-18",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 52,
-            "kind": "walking",
-            "start": 49,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-5-action-18",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 52,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-5-action-28",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-5-action-40",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-5-action-50",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-5-walking-69",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-5-action-69",
-            "data": {
-              "_instruction_id": "vil-5-action-13",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-5-action-77",
-            "data": {
-              "_instruction_id": "vil-5-action-13",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-5-action-97",
-            "data": {
-              "_instruction_id": "vil-5-action-13",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-5-walking-121",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-5-action-121",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-5-action-143",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-5-action-158",
-            "data": {
-              "_instruction_id": "vil-5-action-14",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-6": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 74,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-6-walking-20",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 77,
-            "kind": "walking",
-            "start": 74,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-6-action-20",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 81,
-            "kind": "gather",
-            "start": 77,
-            "target": "sheep-1"
-          },
-          {
-            "action_id": "vil-6-action-29",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 126,
-            "kind": "gather",
-            "start": 81,
-            "target": "sheep-2"
-          },
-          {
-            "action_id": "vil-6-action-41",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 171,
-            "kind": "gather",
-            "start": 126,
-            "target": "sheep-3"
-          },
-          {
-            "action_id": "vil-6-action-51",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 180,
-            "kind": "gather",
-            "start": 171,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-6-walking-71",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 183,
-            "kind": "walking",
-            "start": 180,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-6-action-71",
-            "data": {
-              "_instruction_id": "vil-6-action-15",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-6-action-78",
-            "data": {
-              "_instruction_id": "vil-6-action-15",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 183,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-6-action-98",
-            "data": {
-              "_instruction_id": "vil-6-action-15",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-6-walking-123",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-6-action-123",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-6-action-144",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-6-action-159",
-            "data": {
-              "_instruction_id": "vil-6-action-16",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-7": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 99,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-7-action-30",
-            "data": {
-              "_cost_paid": true,
-              "_instruction_id": "vil-7-action-17",
-              "_target_building_id": "LumberCamp-1",
-              "_work_created": true,
-              "building_type": "LumberCamp",
-              "target": "LumberCamp-1"
-            },
-            "end": 134,
-            "kind": "build",
-            "start": 99,
-            "target": "LumberCamp-1"
-          },
-          {
-            "action_id": "vil-7-walking-42",
-            "data": {
-              "resource": "wood"
-            },
-            "end": 149,
-            "kind": "walking",
-            "start": 134,
-            "target": "wood-1"
-          },
-          {
-            "action_id": "vil-7-action-42",
-            "data": {
-              "_instruction_id": "vil-7-action-18",
-              "resource": "wood"
-            },
-            "end": null,
-            "kind": "gather",
-            "start": 149,
-            "target": "wood-1"
-          },
-          {
-            "action_id": "vil-7-action-44",
-            "data": {
-              "_instruction_id": "vil-7-action-18",
-              "resource": "wood"
-            },
-            "end": null,
-            "kind": "gather",
-            "start": 149,
-            "target": "wood-1"
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-8": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 124,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-8-walking-32",
-            "data": {
-              "resource": "wood"
-            },
-            "end": 139,
-            "kind": "walking",
-            "start": 124,
-            "target": "wood-1"
-          },
-          {
-            "action_id": "vil-8-action-32",
-            "data": {
-              "_instruction_id": "vil-8-action-19",
-              "resource": "wood"
-            },
-            "end": null,
-            "kind": "gather",
-            "start": 139,
-            "target": "wood-1"
-          }
-        ],
-        "type": "villager"
-      },
-      "vil-9": {
-        "timeline": [
-          {
-            "data": {},
-            "end": 149,
-            "kind": "blank",
-            "start": 0,
-            "target": null
-          },
-          {
-            "action_id": "vil-9-action-45",
-            "data": {
-              "_instruction_id": "vil-9-action-24"
-            },
-            "end": 179,
-            "kind": "lure_boar",
-            "start": 149,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-9-walking-58",
-            "data": {
-              "resource": "hunt"
-            },
-            "end": 182,
-            "kind": "walking",
-            "start": 179,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-9-action-58",
-            "data": {
-              "_instruction_id": "vil-9-action-25",
-              "resource": "hunt"
-            },
-            "end": 271,
-            "kind": "gather",
-            "start": 182,
-            "target": "boar-1"
-          },
-          {
-            "action_id": "vil-9-action-99",
-            "data": {
-              "_instruction_id": "vil-9-action-25",
-              "resource": "hunt"
-            },
-            "end": 336,
-            "kind": "gather",
-            "start": 271,
-            "target": "boar-2"
-          },
-          {
-            "action_id": "vil-9-walking-125",
-            "data": {
-              "resource": "sheep"
-            },
-            "end": 339,
-            "kind": "walking",
-            "start": 336,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-9-action-125",
-            "data": {
-              "_instruction_id": "vil-9-action-26",
-              "resource": "sheep"
-            },
-            "end": 347,
-            "kind": "gather",
-            "start": 339,
-            "target": "sheep-4"
-          },
-          {
-            "action_id": "vil-9-action-145",
-            "data": {
-              "_instruction_id": "vil-9-action-26",
-              "resource": "sheep"
-            },
-            "end": 368,
-            "kind": "gather",
-            "start": 347,
-            "target": "sheep-5"
-          },
-          {
-            "action_id": "vil-9-action-160",
-            "data": {
-              "_instruction_id": "vil-9-action-26",
-              "resource": "sheep"
-            },
-            "end": 388,
-            "kind": "gather",
-            "start": 368,
-            "target": "sheep-6"
-          },
-          {
-            "data": {},
-            "end": null,
-            "kind": "idle",
-            "start": 499,
-            "target": null
-          }
-        ],
         "type": "villager"
       }
     }
+  },
+  "resource_nodes": {
+    "berries-1": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-10": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-11": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-12": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-13": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-14": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-2": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-3": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-4": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-5": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-6": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-7": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-8": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "berries-9": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.28,
+      "remaining": 125,
+      "subtype": "",
+      "type": "berries",
+      "workers": []
+    },
+    "boar-1": {
+      "decay": 0.4,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 340,
+      "subtype": "",
+      "type": "boar",
+      "workers": []
+    },
+    "boar-2": {
+      "decay": 0.4,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 340,
+      "subtype": "",
+      "type": "boar",
+      "workers": []
+    },
+    "farm-1": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.356,
+      "remaining": 130.1440000000007,
+      "subtype": "",
+      "type": "farm",
+      "workers": [
+        "vil-2"
+      ]
+    },
+    "gold-1": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-10": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-11": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-12": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-13": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-14": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-15": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-2": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-3": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-4": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-5": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-6": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-7": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-8": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "gold-9": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.38,
+      "remaining": 800,
+      "subtype": "",
+      "type": "gold",
+      "workers": []
+    },
+    "hunt-1": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 140,
+      "subtype": "",
+      "type": "hunt",
+      "workers": []
+    },
+    "hunt-2": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 140,
+      "subtype": "",
+      "type": "hunt",
+      "workers": []
+    },
+    "hunt-3": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 140,
+      "subtype": "",
+      "type": "hunt",
+      "workers": []
+    },
+    "hunt-4": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.41,
+      "remaining": 140,
+      "subtype": "",
+      "type": "hunt",
+      "workers": []
+    },
+    "sheep-1": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-2": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-3": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-4": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-5": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-6": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-7": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "sheep-8": {
+      "decay": 0.25,
+      "discovered": false,
+      "item": "",
+      "rate": 0.33,
+      "remaining": 100,
+      "subtype": "",
+      "type": "sheep",
+      "workers": []
+    },
+    "stone-1": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-2": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-3": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-4": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-5": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-6": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-7": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-8": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "stone-9": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.35,
+      "remaining": 800,
+      "subtype": "",
+      "type": "stone",
+      "workers": []
+    },
+    "wood-1": {
+      "decay": 0,
+      "discovered": true,
+      "item": "",
+      "rate": 0.39,
+      "remaining": 100000,
+      "subtype": "",
+      "type": "wood",
+      "workers": []
+    }
+  },
+  "units": {
+    "Mill-1": {
+      "timeline": [
+        {
+          "data": {
+            "building_type": "Mill"
+          },
+          "end": 35,
+          "kind": "build",
+          "start": 0,
+          "target": "Mill-1"
+        }
+      ],
+      "type": "Mill"
+    },
+    "TC-1": {
+      "timeline": [],
+      "type": "TownCenter"
+    },
+    "scout-1": {
+      "timeline": [],
+      "type": "scout"
+    },
+    "vil-1": {
+      "timeline": [
+        {
+          "action_id": "vil-1-action-1",
+          "data": {
+            "_cost_paid": true,
+            "_instruction_id": "vil-1-action-1",
+            "_target_building_id": "Mill-1",
+            "_work_created": true,
+            "building_type": "Mill",
+            "target": "Mill-1"
+          },
+          "end": 35,
+          "kind": "build",
+          "start": 0,
+          "target": "Mill-1"
+        },
+        {
+          "data": {},
+          "end": null,
+          "kind": "idle",
+          "start": 179,
+          "target": null
+        }
+      ],
+      "type": "villager"
+    },
+    "vil-2": {
+      "timeline": [
+        {
+          "action_id": "vil-2-action-2",
+          "data": {
+            "_cost_paid": true,
+            "_instruction_id": "vil-2-action-2",
+            "_work_created": true,
+            "building_type": "Farm",
+            "resource": "farm",
+            "target_resource_node": "farm-1"
+          },
+          "end": 50,
+          "kind": "build",
+          "start": 35,
+          "target": "farm-work-farm-1-vil-2-35-vil-2-action-2"
+        },
+        {
+          "action_id": "vil-2-walking-5",
+          "data": {
+            "resource": "farm"
+          },
+          "end": 55,
+          "kind": "walking",
+          "start": 50,
+          "target": "farm-1"
+        },
+        {
+          "action_id": "vil-2-action-5",
+          "data": {
+            "_instruction_id": "vil-2-action-2",
+            "resource": "farm"
+          },
+          "end": null,
+          "kind": "gather",
+          "start": 55,
+          "target": "farm-1"
+        },
+        {
+          "action_id": "vil-2-action-7",
+          "data": {
+            "_instruction_id": "vil-2-action-2",
+            "resource": "farm"
+          },
+          "end": null,
+          "kind": "gather",
+          "start": 55,
+          "target": "farm-1"
+        }
+      ],
+      "type": "villager"
+    },
+    "vil-3": {
+      "timeline": [
+        {
+          "action_id": "vil-3-walking-3",
+          "data": {
+            "resource": "farm"
+          },
+          "end": 54,
+          "kind": "walking",
+          "start": 49,
+          "target": "farm-1"
+        },
+        {
+          "action_id": "vil-3-action-3",
+          "data": {
+            "_instruction_id": "vil-3-action-3",
+            "resource": "farm"
+          },
+          "end": null,
+          "kind": "gather",
+          "start": 54,
+          "target": "farm-1"
+        }
+      ],
+      "type": "villager"
+    }
   }
+}

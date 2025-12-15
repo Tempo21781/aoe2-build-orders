@@ -64,6 +64,9 @@ def assign_units_to_nodes(state: GameState):
                 node.type in ("sheep", "hunt", "boar")):
             if not node.discovered:
                 continue
+        # Special limit for farm nodes: max 1 worker
+        if node.type == "farm" and len(node.workers) >= 1:
+            continue
         node.add_worker(unit.id)
 
 
@@ -123,7 +126,7 @@ def apply_gather_and_decay(state: GameState):
             gather += node.remaining
             node.remaining = 0
 
-        if node.type in ("sheep", "hunt", "boar", "berries"):
+        if node.type in ("sheep", "hunt", "boar", "berries", "farm"):
             state.food += max(gather, 0)
         elif node.type == "wood":
             state.wood += max(gather, 0)
@@ -146,6 +149,47 @@ def complete_building(state: GameState, node: ResourceNode):
     print(f"complete_building called for node: {node.id}, "
           f"item: {node.item}, subtype: {node.subtype}")
     building_type = node.item
+    
+    # Special handling for Farm: create resource node, not building
+    if building_type == "Farm":
+        # Get target resource node ID from subtype
+        farm_node_id = node.subtype if node.subtype else None
+        if not farm_node_id:
+            # Generate if not provided
+            farm_count = len([
+                n for n in state.resources.values()
+                if n.type == "farm"
+            ])
+            farm_node_id = f"farm-{farm_count + 1}"
+        
+        # Check if farm node already exists
+        if farm_node_id in state.resources:
+            print(f"  Farm resource node {farm_node_id} already exists")
+        else:
+            # Create farm resource node
+            from aoe2_tools.services.sim.resource_nodes import create_farm_node
+            farm_node = create_farm_node(farm_node_id)
+            state.add_resource_node(farm_node)
+            print(f"  Created farm resource node: {farm_node_id}")
+        
+        # Try to assign the builder to the farm if they have a gather:farm action
+        # Find the unit that built this farm
+        builder_id = None
+        for unit in state.units.values():
+            for action in unit.actions:
+                if (action.kind == "build" and
+                        action.target == node.id):
+                    builder_id = unit.id
+                    break
+            if builder_id:
+                break
+        
+        # The step system will automatically re-check and assign gather:farm
+        # when the build action completes
+        
+        del state.resources[node.id]
+        return
+    
     # Check if target building ID was specified (stored in subtype)
     target_id = None
     if node.subtype and node.subtype.startswith(building_type):
@@ -465,6 +509,54 @@ def handle_depleted_resource(state: GameState, node: ResourceNode):
     if not villagers_to_transition:
         return
 
+    # Special handling for farm depletion: trigger building new farm
+    if node.type == "farm":
+        for unit in villagers_to_transition:
+            # Find current gather action targeting this node
+            current_action = unit.current_action(state.time)
+            if not current_action:
+                continue
+
+            # End the current gather action
+            if current_action.end is None:
+                current_action.end = state.time
+
+            # Mark action as completed
+            if current_action.action_id:
+                state.completed_actions.add(current_action.action_id)
+
+            # Re-check step to trigger building new farm
+            if current_action.step_id and unit.id in state.unit_steps:
+                step = next(
+                    (s for s in state.unit_steps[unit.id]
+                     if s["id"] == current_action.step_id),
+                    None
+                )
+                if step:
+                    from aoe2_tools.services.sim.actions import (
+                        select_action_from_step
+                    )
+                    from aoe2_tools.services.sim.io import (
+                        _execute_action_from_step
+                    )
+                    # Mark the completed action as executed
+                    if (current_action.action_id and
+                            current_action.kind != "produce"):
+                        if "executed_actions" not in step:
+                            step["executed_actions"] = set()
+                        step["executed_actions"].add(
+                            current_action.action_id
+                        )
+                    # Re-check step for next action (will build new farm)
+                    selected_action = select_action_from_step(
+                        step, state, unit_id=unit.id
+                    )
+                    if selected_action:
+                        _execute_action_from_step(
+                            unit, selected_action, step, state, state.time
+                        )
+        return
+
     # Find next available node of the same type
     next_nodes = [
         n for n in state.resources.values()
@@ -622,7 +714,7 @@ def complete_zero_remaining_nodes(state: GameState):
                   f"{nid} at time {state.time}")
             complete_work(state, node)
         elif node.type in ("sheep", "wood", "gold", "stone", "berries",
-                           "hunt", "boar"):
+                           "hunt", "boar", "farm"):
             # Handle resource depletion before deleting
             # This transitions villagers to next node or makes them idle
             handle_depleted_resource(state, node)
@@ -968,6 +1060,94 @@ def _apply_build(state: GameState, unit, action):
     if not data:
         return
     cost = data.get("cost", {})
+
+    # Special handling for Farm: create work node targeting a resource node
+    if btype == "Farm":
+        # Get target resource node ID from action data
+        target_resource_node = action.data.get("target_resource_node")
+        if not target_resource_node:
+            # Generate farm node ID
+            farm_count = len([
+                n for n in state.resources.values()
+                if n.type == "farm"
+            ])
+            target_resource_node = f"farm-{farm_count + 1}"
+            action.data["target_resource_node"] = target_resource_node
+
+        # Check if cost was already paid
+        if not action.data.get("_cost_paid"):
+            if not _can_afford(state, cost):
+                return
+            _apply_cost(state, cost)
+            action.data["_cost_paid"] = True
+
+        # Check if there's already a work node for this farm resource node
+        existing_node = None
+        for node_id, node in state.resources.items():
+            if (node.type == "building_work" and
+                    node.item == "Farm" and
+                    node.subtype == target_resource_node):
+                existing_node = node
+                break
+
+        if existing_node:
+            # Join existing build task - no cost, reduced work rate
+            if action.data.get("_cost_paid"):
+                # Refund the cost
+                state.food += cost.get("food", 0)
+                state.wood += cost.get("wood", 0)
+                state.gold += cost.get("gold", 0)
+                state.stone += cost.get("stone", 0)
+                action.data["_cost_paid"] = False
+
+            # Add worker to existing node
+            existing_node.add_worker(unit.id)
+
+            # Calculate when the building will complete
+            work_rate = existing_node.total_work_rate()
+            remaining_work = existing_node.remaining
+            if work_rate > 0:
+                time_to_complete = remaining_work / work_rate
+                new_end_time = state.time + time_to_complete
+                action.end = new_end_time
+
+                # Adjust end times for all other villagers working on this build
+                for other_unit in state.units.values():
+                    for other_action in other_unit.actions:
+                        if (other_action.kind == "build" and
+                                other_action.target == existing_node.id and
+                                other_action.end is not None and
+                                other_action.end > new_end_time):
+                            other_action.end = new_end_time
+            else:
+                action.end = action.start + data.get("work", 15)
+
+            action.target = existing_node.id
+            action.data["_work_created"] = True
+            return
+
+        # Create new build work node for farm
+        if action.action_id:
+            work_id = (f"farm-work-{target_resource_node}-{unit.id}-"
+                      f"{action.start}-{action.action_id}")
+        else:
+            work_id = f"farm-work-{target_resource_node}-{unit.id}-{action.start}"
+
+        node = create_build_work_node(work_id, btype)
+        node.item = btype
+        # Store target resource node ID in subtype
+        node.subtype = target_resource_node
+
+        # Adjust remaining time if work node is created after action started
+        if action.start < state.time:
+            elapsed = state.time - action.start
+            node.remaining = max(0, node.remaining - elapsed)
+
+        node.add_worker(unit.id)
+        state.add_resource_node(node)
+        action.target = work_id
+        action.data["_work_created"] = True
+        return
 
     # Store original target building ID before overwriting
     original_target = action.target

@@ -28,12 +28,57 @@
   let resourceChart = null;
   let populationChart = null;
 
+  function setupCopyButton() {
+    const copyBtn = document.getElementById("copy-json-btn");
+    const jsonBox = document.getElementById("sim-json");
+    if (!copyBtn || !jsonBox) return;
+
+    copyBtn.onclick = async () => {
+      const text = jsonBox.textContent;
+      if (!text || text === "Running simulation..." || text.startsWith("Error")) {
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        const originalText = copyBtn.textContent;
+        copyBtn.textContent = "Copied!";
+        copyBtn.style.background = "#2196F3";
+        setTimeout(() => {
+          copyBtn.textContent = originalText;
+          copyBtn.style.background = "#4caf50";
+        }, 2000);
+      } catch (err) {
+        // Fallback for older browsers
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        textArea.style.position = "fixed";
+        textArea.style.left = "-999999px";
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand("copy");
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = "Copied!";
+          copyBtn.style.background = "#2196F3";
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+            copyBtn.style.background = "#4caf50";
+          }, 2000);
+        } catch (fallbackErr) {
+          console.error("Failed to copy:", fallbackErr);
+        }
+        document.body.removeChild(textArea);
+      }
+    };
+  }
+
   const CELL_SECONDS = 2; // each grid cell = N seconds for display
 
   const COLORS = {
     idle: "#aa0000",
     blank: "transparent",       // transparent - unit being produced
     gather_sheep: "#005a00",    // dark green
+    gather_farm: "#003d00",     // darker green than sheep
     gather_hunt: "#2e8b57",     // lighter green
     gather_berries: "#9acd32",  // lightest green
     gather_wood: "#8b4513",     // brown
@@ -1545,6 +1590,7 @@
       if (resultsBox) resultsBox.textContent = JSON.stringify(data, null, 2);
       renderTimelineGrid();
       renderResourceChart();
+      setupCopyButton();
     } catch (err) {
       console.error(err);
       if (resultsBox) resultsBox.textContent = "Error contacting server.";
@@ -1812,6 +1858,9 @@
         const target = a.target || "";
         if (r === "Sheep" || r === "sheep" || target.startsWith("sheep-")) {
           return "gather_sheep";
+        }
+        if (r === "Farm" || r === "farm" || target.startsWith("farm-")) {
+          return "gather_farm";
         }
         if (r === "Hunt" || r === "hunt" || r === "Deer" || 
             target.startsWith("boar-") || target.startsWith("hunt-")) {

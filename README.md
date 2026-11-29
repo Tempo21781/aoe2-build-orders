@@ -26,8 +26,6 @@ The project includes a demo build order simulator that models AoE2 economic game
 
 The simulator outputs a complete timeline showing resource curves, unit actions, and build completion timings, which can be visualized in the frontend as Gantt charts and resource graphs.
 
-This repository is **not intended for public distribution** unless explicitly permitted by the original author.
-
 ---
 
 ## Project Structure

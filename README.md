@@ -1,6 +1,6 @@
 # AOE2 Build Orders (Python Playground)
 
-This is a private playground project for re-implementing the functionality of  
+This is a private playground project for re-implementing and extending the  functionality of  
 **https://github.com/PeterWhiteJavascript/aoe2-de-tools**  
 using **Python + Flask**, with the goal of eventually extending it to support:
 
